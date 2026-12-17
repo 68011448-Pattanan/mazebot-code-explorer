@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MazeBot · Code Explorer</title>
+<style>
+dialog{width:min(680px,96vw);max-height:92dvh;border:0;border-radius:16px;padding:0;color:inherit;box-shadow:0 15px 80px #0f193860}
+dialog::backdrop{background:#111c3c88;backdrop-filter:blur(3px)}
+.modalHead{padding:16px 22px;border-bottom:1px solid var(--line)}
+#readingBody{max-height:calc(90dvh - 85px);overflow:auto;padding:20px 25px}
+#readingBody .graph{display:block;width:100%;height:auto;max-width:520px;margin:auto}
+#readingBody pre{background:#171e31;color:white;padding:18px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+@media(min-width:1051px){main{grid-template-columns:31fr 35fr 34fr}}
+@media(max-width:680px){#lesson.live,#lesson{max-height:680px}h2{padding:0 12px}.mini{padding:6px}.modalHead strong{font-size:18px}}
+#source [hidden]{display:none}#source .row{flex-wrap:wrap}#file{max-width:100%}
+#code.locked{display:grid;place-items:center;white-space:normal;padding:18px}
+.gate{font:14px/1.6 'Segoe UI',sans-serif;max-width:295px;text-align:center;color:#bec9e4}
+.gate h3{color:white;font-size:20px;margin:10px 0}.gate svg{width:36px;height:36px;color:#b5a6ff}
+.gate input{margin:18px 0 10px;background:#101728;border:1px solid #516081;border-radius:8px;padding:12px;color:white}
+#source .gate button{width:100%;background:#7057ea;color:white;padding:11px}
+.gate [role=alert]{color:#ffb8b8;min-height:25px}
+#code .line{cursor:pointer;min-height:1.75em}#code .line:hover,#code .line:focus-visible,.line.picked{background:#484478;outline:none}
+#code .picked:before{color:#fff;font-weight:bold}
+#relock{margin-left:auto}#source h2{gap:6px}#focusLine:not(:first-child){margin-left:auto}
+.hint{padding:12px 14px;background:#fff5d7;border-left:3px solid #da9f31;border-radius:6px;margin:10px 0;color:#584316;font-size:14px;line-height:1.5}
+*{box-sizing:border-box}body{margin:0;background:#f4f5fb;color:#1d2441;font:14px/1.48 "Segoe UI",Arial,sans-serif;--p:#6444e6;--line:#e3e5f0;--soft:#f1eeff;--muted:#5c6682;--pad:clamp(14px,2vw,46px)}
+[hidden]{display:none!important}input,select,button{font:inherit;color:inherit;min-width:0;max-width:100%;accent-color:var(--p)}input:not([type=range],[type=checkbox]),select,button{border:1px solid #d9ddec;border-radius:9px;background:white;padding:8px 12px}button,select,summary{cursor:pointer;font-size:13px;font-weight:600}button,header,.row,nav,h2,.seg,#tabs{display:flex;align-items:center;gap:9px}button{justify-content:center;min-height:37px;white-space:nowrap}button:hover,select:hover{border-color:#9682f8;color:#4e36c2}button:disabled{opacity:.45;cursor:default}button.primary,.primary:hover{background:var(--p);color:white;border-color:var(--p);box-shadow:0 2px 5px #523fbc24}button.plain{border:0;background:none;color:#543ac6}button.plain:hover{background:var(--soft)}:focus-visible{outline:3px solid #977eff;outline-offset:1px}svg{width:18px;height:18px;flex:none;display:block}small{font-size:12px;color:var(--muted)}.push{margin-left:auto}header{height:68px;background:#fff;padding:0 var(--pad);border-bottom:1px solid var(--line);gap:12px}header strong{font-size:23px;letter-spacing:-1px}.logo{padding:8px;background:linear-gradient(135deg,#9069ff,#5130d1);border-radius:12px;color:white;box-shadow:0 3px 7px #543ca12b}.logo svg{width:25px;height:25px}.sub{color:var(--muted);border-left:1px solid #d7d9e7;padding-left:14px;font-size:15px}.seg{background:#eff0f8;border-radius:10px;padding:4px;gap:2px}.seg button{background:none;border:none;min-height:31px;padding:5px 13px;color:var(--muted)}.seg button.active{color:#5132c7;background:white;box-shadow:0 1px 5px #28226020;border-radius:7px}
+nav{overflow:auto;padding:0 var(--pad);height:66px;gap:5px;scrollbar-width:thin}nav button,#tabs button{color:#525e79;border:0;background:none;padding:10px clamp(8px,1vw,20px);font-size:14px}nav button.active,#tabs .active,button.active{color:#5236c5;background:#e7e2ff;border-color:#d2c9ff}nav button.active:first-child{background:var(--p);color:#fff}nav button:hover{background:#edeafb}nav button:nth-child(2){margin-left:7px}#tabs{display:none}
+main{display:grid;padding:0 var(--pad) 20px;gap:16px;height:calc(100dvh - 134px);min-height:560px}
+section{border:1px solid #dfe2ee;background:white;min-width:0;min-height:0;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 3px 8px #18245105}
+h2{margin:0;padding:0 17px;min-height:57px;border-bottom:1px solid var(--line);font-size:16px;letter-spacing:-.32px}h2 svg{color:var(--p)}h2 .fold{padding:5px;background:none;border:none;min-height:32px}h2 .fold svg{color:#717c97}section.collapsed>:not(h2){display:none}section.collapsed h2{height:100%;padding:14px 0;writing-mode:vertical-rl;cursor:pointer;border:none;gap:14px;letter-spacing:0;font-size:14px}section.collapsed h2 button:not(.fold){display:none}.collapsed .fold{order:-1;transform:rotate(180deg)}
+.scroll{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#c6cbe0 transparent}
+#flow{background:radial-gradient(#dfe2f2 .9px,transparent 1px) center/16px 16px #fdfdff;padding:12px 4px;cursor:grab;display:block}#flow .graph{display:block;height:auto;max-width:none;margin:auto}.graph .box{cursor:pointer}.graph .question text{font-size:14px}.graph .edge{font-size:12px;paint-order:stroke;stroke:white;stroke-width:4px}.graph .sel text{fill:#4c2bc1}.graph .litEdge{stroke:var(--p);stroke-width:3.5}.tools{border-top:1px solid var(--line);padding:9px 14px;gap:5px}.tools button{min-height:32px;padding:5px 11px}
+#source{background:#192037;border-color:#192037;color:white}#source h2{border-color:#373e55}#source h2 svg,#range{color:#c2b3ff}#source select,#source button{background:#262e47;border-color:#414964;color:white;padding:6px}#source .row{padding:12px 14px;color:#d5dbef;font-size:12px}#code{font:13px/1.75 Consolas,monospace;scrollbar-color:#45506a transparent;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;padding-bottom:50px}.line{display:flex;border-left:3px solid transparent;padding-right:9px}.line:before{content:attr(data-n);flex:none;width:32px;padding-right:14px;text-align:right;color:#97a2bc;user-select:none}.lit{background:#373563;border-color:#af9aff}.kw{color:#deaaff}.fn{color:#80d9ff}.num{color:#ffbe87}.str{color:#8de3bf}.comment{color:#acb8cf}
+main{grid-template-columns:minmax(370px,2fr) minmax(485px,3fr);max-width:1760px;margin:auto}
+.showCode main{grid-template-columns:1.04fr 1.35fr 1fr}
+header{gap:11px}nav{gap:9px}nav button{flex:none}nav button.active,nav button.active:first-child{background:#6444e6;color:white}nav button:nth-child(2){margin:0}nav button{padding:10px clamp(9px,1.3vw,25px)}
+#lookup{background:#f4efff;color:#5231bd;border-color:#e4ddff}#codeBtn[aria-expanded=true]{background:#202940;color:white}
+#chart h2{border-bottom:0}h2{font-size:17px;padding:0 20px;min-height:54px}#expand{padding:5px}
+.selector{padding:0 18px 14px;border-bottom:1px solid var(--line)}#function{color:#48398c;font:600 14px ui-monospace,Consolas,monospace;width:100%;background:#f7f6ff;padding:9px 12px}#function:disabled{appearance:none;opacity:1;cursor:auto}
+#flow{padding:9px 7px 18px;background:radial-gradient(#e0e3f3 .9px,transparent 1px) center/16px 16px #fcfdff;cursor:auto}
+.chart{width:100%;height:auto;max-width:575px;margin:auto;display:block}
+.shape{fill:#eaf1ff;stroke:#82a0d5;stroke-width:1.4}.start .shape,.end .shape{fill:#e0f6ee;stroke:#57b398}.ask .shape{fill:#fff2cf;stroke:#dbad4e}
+.selected .shape,.block:hover .shape,.block:focus-visible .shape{stroke:#6c49e1;stroke-width:3.2;filter:drop-shadow(0px 3px 3px #6b49dc22)}.selected text:last-child{fill:#5339bc}
+.block,.side{cursor:pointer;outline:none}.goto{fill:#f2efff;stroke:#c4b9fa;stroke-width:1.3}.side:hover .goto,.side:focus-visible .goto{stroke:#6948da;stroke-width:2.7}
+.tools{display:flex;gap:13px;align-items:center;padding:8px 14px;color:#536180;font-size:12px;flex-wrap:wrap}.tools span{display:flex;align-items:center;gap:6px}.tools i{display:block;width:16px;height:12px;background:#def6ee;border:1px solid #57b398;border-radius:12px}.tools span:nth-child(2) i{background:#eaf1ff;border-color:#82a0d5;border-radius:3px}.tools span:nth-child(3) i{background:#fff2cf;border-color:#dbad4e;width:11px;height:11px;transform:rotate(45deg);border-radius:0}.tools button{padding:4px}
+#step{color:#69738d;font-size:13px;font-weight:500;letter-spacing:0}
+#lesson{container-type:inline-size;padding:0;max-height:none}article{max-width:880px;margin:auto;padding:clamp(17px,3.6cqw,36px)}
+.crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.crumb code{font:600 14px Consolas,monospace;color:#5335c1;background:#eeebff;padding:5px 10px;border-radius:7px}
+.crumb button{padding:3px;min-height:24px;color:#626b86;font:13px Consolas,monospace;white-space:normal;text-align:left}
+h1{font-size:clamp(23px,4cqw,34px);margin:14px 0 7px;line-height:1.15;letter-spacing:-.95px}p{font-size:clamp(15px,2.18cqw,18px);line-height:1.58;margin:6px 0 12px;color:#414e6a}
+h3{font-size:17px;display:flex;align-items:center;gap:9px;margin:20px 0 4px}h3 svg{color:var(--p)}.lead{color:#4e5a75;margin-bottom:16px}
+.picture{background:#f6f6fe;border-radius:14px;padding:clamp(10px,2.8cqw,25px);border:1px solid #e5e4f6;margin:14px 0 17px}
+.picture:has(.fig:only-child){padding:7px}.picture:has(.fig:only-child):has(.fig[aria-label^=Explore]){background:white;border:none;padding:0}
+.fig{width:100%;display:block;height:auto;max-height:clamp(200px,29vh,360px);margin:auto}
+#dock{padding:12px 21px;display:flex;align-items:center;border-top:1px solid var(--line);gap:8px}#dock button{min-height:40px}
+.key,.alias{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:7px;font-size:14px;color:#4c3b51}
+.key b{background:#f1e6f0;padding:3px 7px;border-radius:5px;margin-left:7px}.key b:first-child{margin:0}
+.ruleGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.7cqw,20px);margin:14px 0}
+.ruleTable{border-radius:11px;overflow:hidden;border-spacing:0;text-align:center;background:#fff0d5;border:1.5px solid #d6aa68;color:#341b36;font-size:clamp(15px,2.6cqw,20px)}
+.ruleTable thead{background:linear-gradient(#542444,#310e2d);color:#fff7f3;font:700 clamp(15px,2.7cqw,20px) Georgia,serif}
+.ruleTable :is(th,td){padding:6px 4px}.ruleTable tbody tr+tr>*{border-top:1px solid #dcccaf}.ruleTable tr>*+*{border-left:1px solid #cbaf887d}
+.ruled{background:#fbf8fc;padding:15px}.ruled .fig{margin-top:12px;max-height:160px}.alias{font-size:14px;background:white;padding:8px;border-radius:8px}.alias b{color:#582578}
+.links{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.links button,.branches button{color:#533ac3;white-space:normal;text-align:left;background:#f7f6ff;border-color:#ddd7fc;min-height:41px}
+.links button:hover,.branches button:hover{border-color:#8c73ee}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}.branches button{display:grid;grid-template-columns:auto 1fr auto;font-size:13px;gap:8px}.branches b{color:#006856}.branches button+button b{color:#9c4817}.branches strong{white-space:nowrap}
+.sequence{display:flex;align-items:stretch;justify-content:center;gap:24px}.sequence div{position:relative;display:grid;align-content:center;justify-items:center;text-align:center;background:white;padding:17px 6px;flex:1;border-radius:10px;font-size:14px;gap:7px;color:#5f6681}
+.sequence div+div:before{content:"→";position:absolute;left:-21px;align-self:center;color:#7153dd;font-size:18px}.sequence b{font-size:clamp(15px,2.65cqw,21px);color:#5335c5}
+.route,.cells{display:flex;align-items:center;gap:7px;justify-content:center}.route{padding:7px 0;justify-content:start;max-width:450px;margin:auto}.route span{flex:0 0 36%;font-weight:600}.cells b{display:grid;place-items:center;width:clamp(27px,5cqw,44px);height:clamp(33px,5.8cqw,48px);background:white;border-radius:8px;color:#4c4682;font:700 18px Consolas,monospace}.cells .focusCell{color:white;background:var(--p)}
+.numwrap{overflow:auto}.numbers{width:100%;text-align:center;border-collapse:collapse;background:white;font-size:clamp(14px,2.4cqw,18px)}.numbers td,.numbers th{padding:10px 5px;border-bottom:1px solid #e6e9f4}.numbers th{background:#eae6fd;color:#443287}.numbers td:first-child{font-weight:bold;color:#483b88}
+.sum{text-align:center;font-size:15px;padding-top:13px}.sum b{color:var(--p)}
+pre{overflow:auto;background:white;tab-size:7;padding:15px}.snippet{white-space:pre-wrap;overflow-wrap:anywhere;color:white;border-radius:11px;background:#1c2239;line-height:1.65;font-size:14px}
+#source h2{padding:0 14px}.gate svg{margin:auto}.gate input[type=password]{width:100%;background:#101728;color:white;border-color:#465373}.gate h3{justify-content:center}.gate button{margin:auto}#source select{max-width:100%}#codeHint{max-height:130px;overflow:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center}#codeHint button{white-space:normal;min-height:28px;padding:4px}
+#readingBody{container-type:inline-size}#readingBody .chart{max-width:575px}
+@container(max-width:545px){.branches{grid-template-columns:1fr}.crumb{gap:5px}.crumb button{font-size:12px}.ruleTable thead{font-size:14px}.ruleTable :is(th,td){padding:6px 2px}.sequence{gap:17px}.sequence div+div:before{left:-16px}.route span{flex-basis:31%}.cells{gap:4px}.sequence b{font-size:14px;overflow-wrap:anywhere}.sequence div{font-size:12px;min-width:0}.key,.alias{font-size:13px;gap:5px}}
+@container(max-width:425px){.ruleGrid{grid-template-columns:1fr 1fr}.ruleTable:last-child{grid-column:1/-1;width:50%;justify-self:center}.sequence{display:grid;grid-template-columns:1fr;gap:13px}.sequence div{padding:10px}.sequence div+div:before{left:49%;top:-21px;transform:rotate(90deg)}.key b{margin-left:1px}.ruleTable :is(td,th){padding:5px 2px}.numbers{font-size:12px}.numbers td,.numbers th{padding:8px 3px}.alias{font-size:12px}.cells b{width:25px}.picture{padding:10px}.route{font-size:13px}}
+@media(min-width:1051px) and (max-height:810px){header{height:59px}nav{height:57px}main{height:calc(100dvh - 116px);padding-bottom:14px}h2{min-height:48px}#dock{padding:9px 19px}article{padding:16px 22px}h1{margin:9px 0 6px;font-size:26px}p{font-size:15px;margin:5px 0 10px}h3{margin:13px 0 3px}.picture{margin:10px 0}.fig{max-height:24vh}.ruled .fig{max-height:130px}.selector{padding-bottom:10px}.tools{padding:7px 12px}}
+@media(max-width:1050px){nav{height:56px}main,.showCode main{grid-template-columns:1fr 1.22fr;height:calc(100dvh - 124px);gap:10px}.showCode main{height:auto;grid-template-rows:calc(100dvh - 144px) 680px}#source{grid-column:1/-1}.tools{gap:9px;padding:6px 9px}.tools span{font-size:11px}.tools button{padding:3px}.sub{display:none}#chart h2,#guide h2{padding:0 13px}.selector{padding:0 12px 10px}#dock{padding:9px;gap:5px}#dock button{font-size:12px;padding:6px 9px}.gate button{min-height:40px}}
+@media(max-width:760px){body{--pad:11px}header{gap:6px;height:56px}header strong{font-size:18px}.logo{padding:6px}.logo svg{width:21px;height:21px}header button{font-size:12px;padding:7px 9px}.long{display:none}nav button{font-size:13px}nav{height:51px;gap:1px}main,.showCode main{display:flex;flex-direction:column;height:auto;gap:12px}#flow{height:clamp(196px,32vh,324px);flex:none}#lesson{overflow:visible}h2{min-height:43px;font-size:15px}.tools{display:none}#function{padding:7px 10px}#source{height:78dvh}header:has(#secure:not([hidden])) .logo{display:none}header:has(#secure:not([hidden])) #codeBtn span+span{display:none}.modalHead{padding:10px 15px}#readingBody{padding:14px}.modalHead strong{font-size:16px}#dock{position:sticky;bottom:0;background:white}#guide{overflow:visible;border-radius:13px}#dock{border-radius:0 0 13px 13px}#step{font-size:12px}}
+.chart .selected text:not(:first-of-type){fill:#5036c1}
+#lesson .picture.ruled{padding-bottom:10px}
+@media(max-width:760px){#flow{height:clamp(195px,29vh,315px)}#readingBody .fig{max-height:220px}#guide,#chart{scroll-margin-top:6px}.chart{max-width:500px}#dock button{padding:7px 8px}}
+</style><body>
+<header><div class="logo" data-icon="bot"></div><strong>MazeBot</strong><span class="sub">Code Explorer</span>
+<button id="lookup" class="push" onclick="lookup()">Path rules</button><button id="codeBtn" onclick="toggleCode()"><span data-icon="code"></span><span>Source<span class="long"> code</span></span></button><button id="secure" hidden>Lock all</button></header>
+<nav aria-label="Chapters"></nav>
+<main>
+<section id="chart"><h2><span data-icon="flow"></span>Flowchart<button class="plain push" id="expand" onclick="expand()" aria-label="View full flowchart" title="Full flowchart" data-icon="focus"></button></h2>
+<div class="selector"><select id="function" aria-label="Select function"></select></div>
+<div class="scroll" id="flow"></div>
+<div class="tools"><span><i></i>Start / end</span><span><i></i>Action</span><span><i></i>Question</span><button class="plain push" onclick="help()">Help</button></div>
+</section>
+<section id="guide"><h2><span data-icon="book"></span>Code explained <span id="step" class="push"></span></h2><div id="lesson" class="scroll"></div>
+<div id="dock"><button id="back">‹ Previous</button><button class="plain" id="backTo" hidden>Return</button><button id="next" class="primary push">Next step →</button></div></section>
+<section id="source" hidden><h2><span data-icon="code"></span>Source code<button id="focusLine" class="push" data-icon="focus" title="Show current lines" aria-label="Show current lines"></button><button aria-label="Close source" onclick="toggleCode(false)">×</button></h2>
+<div class="row"><select id="file" aria-label="Source file"></select><span id="range" class="push"></span><label><input type="checkbox" id="follow" checked> Follow selected step</label></div><div id="code" class="scroll" tabindex=0></div><div id="codeHint" hidden>Choose a line to see its explanation</div></section>
+</main>
+<dialog id="reading" aria-labelledby="readingTitle"><div class="modalHead row"><strong id="readingTitle"></strong><button class="push" onclick="$('reading').close()">Close ×</button></div><div id="readingBody"></div></dialog>
+<script>
+const sources={},vault=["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"]
+const $=id=>document.getElementById(id), icons={
+bot:'M9 4h6M12 4v4M4 8h16v12H4zM1 12v4M23 12v4M9 13v2M15 13v2',
+flow:'M8 2h8v6H8zM12 8v4M5 16v-4h14v4M2 16h6v6H2zM16 16h6v6h-6z',
+play:'M5 3l15 9-15 9z',code:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18',
+reset:'M3 4v6h6M3 10a9 9 0 1 1 2 8',focus:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M9 12h6',
+book:'M12 6Q7 2 2 5V20Q7 17 12 20Q17 17 22 20V5Q17 2 12 6V20',chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
+time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
+map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
+route:'M5 6a2 2 0 1 1 0 .1M9 6h7a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h12M16 15l3 3-3 3',
+chev:'M15 5l-7 7 7 7',test:'M12 2l10 10-10 10L2 12zM12 9v3M12 15v.1',stop:'M5 5h14v14H5z'}
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
+const files=['Real_Arduino_Code.ino','Maze.ino','Sensors.ino','Motor_PID.ino']
+$('file').innerHTML=files.map(x=>'<option>'+x+'</option>').join('')
+const defs=`<defs>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#d7dfec"/></pattern>
+<pattern id="rubber" width="15" height="6" patternUnits="userSpaceOnUse"><rect width="15" height="6" fill="#161e30"/><rect y="1" width="15" height="3" rx="1" fill="#3e485b"/></pattern>
+<linearGradient id="pcb" x2=".7" y2="1"><stop stop-color="#8b75ff"/><stop offset="1" stop-color="#4931c6"/></linearGradient>
+<filter id="shadow" x="-50%" width="200%" y="-50%" height="210%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#141d37" flood-opacity=".32"/></filter>
+</defs><rect x="-400" y="-300" width="1200" height="900" fill="none"/>`
+function label(x,y,t,size=14,color='#34415b'){return '<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Segoe UI,sans-serif" font-size="'+size+'" font-weight="600">'+t+'</text>'}
+function bot(x,y,bits,angle=0){
+return `<g transform="translate(${x} ${y}) rotate(${angle})" filter="url(#shadow)">
+<rect x="-41" y="5" width="82" height="109" rx="21" fill="#322780"/>
+<rect x="-41" y="2" width="82" height="108" rx="20" fill="url(#pcb)" stroke="#ae9fff" stroke-width="2"/>
+${[-1,1].map(s=>`<g transform="scale(${s} 1)"><rect x="37" y="36" width="19" height="54" rx="5" fill="url(#rubber)" stroke="#0d1625" stroke-width="2"/><path d="M30 18V42L22 50V75L31 84V97M25 18V39L17 47V79" fill="none" stroke="#b7abff"/><circle cx="26" cy="97" r="4" fill="#d5deeb" stroke="#352894"/><path d="M24 97h4" stroke="#64708b"/></g>`).join('')}
+<rect x="-22" y="32" width="44" height="56" rx="5" fill="#222a48" stroke="#b2a4ff"/>
+${Array.from({length:8},(_,i)=>[17,-17].map(x=>`<rect x="${x-2}" y="${37+i*6}" width="4" height="3" fill="#f8c56b"/>`).join('')).join('')}
+<rect x="-11" y="47" width="22" height="23" rx="3" fill="#10172a" stroke="#57647e"/><path d="M-6 61l6-6 6 6" stroke="white" fill="none" stroke-width="2.5"/>
+<rect x="-8" y="80" width="16" height="12" rx="2" fill="#bac6d7"/><circle cx="0" cy="39" r="3" fill="#38faba"/>
+<rect x="-61" y="-10" width="122" height="21" rx="6" fill="#252d46" stroke="#606b85"/>
+${[...bits].map((a,i)=>`<circle cx="${(i-2)*24}" r="7" fill="${a=='1'?'#24efbb':'#8590a5'}" stroke="#10172a" stroke-width="2"/><circle cx="${(i-2)*24}" r="3" fill="${a=='1'?'#d4fff6':'#515c72'}"/>`).join('')}</g>`
+}
+const reduction={LBL:'F',LBF:'R',LBR:'B',FBL:'R',FBF:'B',FBR:'L',RBL:'B',RBF:'L',RBR:'F'}
+const setupGroups=[
+ ['pins',1,8,'switch','Motor pins and switch','The board uses numbered electrical connections. Six of them control the two motors, and one listens to the switch.','Each wheel has one power signal and two direction signals. Pin 11 reads the start switch.','A definition gives a short name to a fixed number. PWM1 means pin 5 and PWM2 means pin 6.','Follow one wheel from its three signals to the motor driver.'],
+ ['limits',10,12,'save','Storage and sensor counts','These three numbers set the sizes of the lists and how many measurements to collect.','The robot can save 100 route choices. It uses five sensors and samples each four times.','The three definitions are fixed values used by the loops and arrays.','Five sensors times four samples makes 20 measurements per sweep.'],
+ ['calibration',13,16,'raw','Sensor connections','The robot reads five analog inputs from A0 through A4.','Darkness scores use 300 and 600 as the ends of the scale. The separate black and white decisions use 400.','The five entries in each array correspond to the five sensors. F stores the latest scaled values.','A raw reading of 450 is halfway along the scale, but the junction test calls it white.'],
+ ['memory',18,20,'pid','Steering memory','To steer, the robot remembers where the line was and how far it is from the center now.','The program stores the last error so it can respond when the line position changes.','int holds whole numbers. float can store numbers with a fractional part. Integral is declared but is not used in the steering calculation.','Move the slider away from the center and watch how the two power commands change.'],
+ ['lists',22,23,'save','Two route lists','One list records the first trip. The second holds the shorter route.','Both start empty and have separate counts so the robot can keep the original choices intact.','The char arrays store one letter per slot. The counters start at zero.','The example uses six spaces in the first list and four in the second.'],
+ ['threshold',25,26,'raw','Is it black or white?','These two tests classify a raw reading by comparing it with 400.','Below 400 means black. Above 400 means white. Exactly 400 passes neither test.','A bool is a yes or no answer. The two functions read the selected sensor independently.','Try 399, 400 and 401. Only 399 counts as black.']]
+const lessons={
+start:['Power on','Imagine a toy car following a black strip on a white floor. It has five small light sensors across its front and a motor for each wheel. It has no map when it starts.','On the first trip, the robot explores and writes down its choices. It then removes some unnecessary turns. On the second trip, it follows the shorter list. The maze on screen is an example of those two trips.','','Press Step to move one instruction group at a time. Follow the outlined shape, watch the robot, then read the highlighted lines. You can ignore unfamiliar punctuation on your first trip.'],
+init:['Prepare the robot','The robot needs a way to listen to its switch and send instructions to its wheels. A pin is a numbered electrical connection on the board.','Six connections send signals to the motor driver, the part that powers the wheels. A separate connection, pin 11, listens to the switch. The program also opens a communication channel for sending readings to a computer.','','Think of the switch as a doorbell button. Pressing it changes an electrical signal. The robot can read that signal but still needs a rule telling it how to respond.'],
+checkSW:['Is the switch held down?','The board reads the switch as one of two states. With the wiring assumed here, pressing it gives LOW, written as 0. Releasing it gives HIGH, written as 1.','While the signal is LOW, the robot checks again and again. The instant it reads HIGH, it can move to the short delay. If the switch already reads HIGH at startup, there is no need to press it first.','','Follow the Yes arrow back to the diamond. This is a loop. Follow No to leave it.'],
+settings:['Set wheel power and steering','The robot starts with a power request of 100 for each wheel. The controller can reduce power on either side to steer.','Two settings control steering. The first responds to how far the line is from the middle. The second responds to how quickly that distance changes.','','Imagine both wheels already at full power. To turn right, slow the right wheel. The left wheel cannot go above 100.'],
+wait:['Wait half a second','As soon as the switch reads HIGH, the robot waits 500 milliseconds before exploring.','A thousand milliseconds make one second. This short delay gives the robot a moment before its motors start. If the switch already reads HIGH, the wait starts right away.','','Hold the switch in the example, then release it. The half-second delay starts after release.'],
+scan:['Explore the maze','Picture yourself at a fork in a path. You need to choose a direction and remember it for later. The robot does this using five sensors instead of eyes.','A junction is a place where the line branches or turns. The robot checks for a full-width black mark first, then tests the left and right sides in order. At a right opening it looks ahead before deciding. When it runs out of line, it turns back. Small steering corrections between junctions are not recorded.','','In the example, watch the first left turn. The robot cannot see that the branch ends. It has to explore it to find out.'],
+short:['Remove unnecessary turns','The robot now has a travel diary. It can look for places where it went down a branch, turned around and came back to the same junction.','Trace the first three moves on the maze. Turn left, turn around, then turn left again. You are back on the original line, facing the original direction. On the next trip you can simply go straight.','','The example starts with L B L F R R. Replace only the first three letters with F. The result is F F R R.'],
+pause:['Check the switch again','The robot has finished exploring and needs to start its second trip in the same place and direction. The animation puts it back for you.','The real robot does not return by itself. Hold the switch LOW before this check if you need time to put it back. Release it when ready. If the switch is already HIGH, replay begins after only half a second.','','Imagine starting at the finish facing backward. Even a correct list of directions would take you somewhere else.'],
+run:['Follow the saved route','The robot is back at the start. This time it uses its list of directions like a set of written instructions.','It still needs the sensors to follow the line. Only when it detects a junction does it read a new letter. At the first junction it goes straight, skipping the branch that led to a dead end.','','Compare the purple trail from the first trip with the teal trail on the second trip. The second trip avoids the left branch.'],
+stop:['Stay stopped','Both wheel commands are now zero. The robot stays where it finished.','Arduino keeps running instructions after the first part of the program ends. Here the only remaining instruction repeatedly asks the wheels to stop.','','Restarting this animation starts a new example. On the physical board, resetting restarts the program and clears the recorded trip.'],
+sense:['Is there a junction?','Look across the front of the robot from its own left to its right. The five sensors are numbered 0, 1, 2, 3 and 4. Sensor 2 is in the middle.','On a narrow straight line, only the middle may see black. When both 0 and 1 see black, the line extends to the left. When both 3 and 4 see black, it extends to the right. Either pair makes the robot look more closely.','','Read 11100 from left to right. In the illustration 1 means black and 0 means white. Sensors 0 and 1 both see black, so the answer is Yes.'],
+isLeft:['Is the opening on the left?','After checking for the finish, the robot reads both pairs again to look for a left opening.','The two sensors on the left must see black and both sensors on the right must see white. The center can see either color. If the test passes, it waits 5 milliseconds and checks the same pattern again.','','Compare 11100 and 11111. Both have a dark left pair, but only the first has a white right pair.'],
+left:['Turn left','The robot has chosen the path to its left. It first rolls forward briefly so the wheels are better positioned to make the turn.','It drives its left wheel backward and its right wheel forward. This turns the body left. A sensor watches for the new line, then the robot makes small steering corrections to settle onto it.','','Left always means the robot’s own left. On its way back from the dead end it faces right on the screen, so its next left turn points upward.'],
+isWide:['Do all five sensors see black?','A very wide black mark can be a finish line or a crossing. The program starts this test only when all five sensors see black.','The robot rolls forward for 200 milliseconds so it can check whether the wide mark continues. If the first reading was not all black, it moves on to test the left side.','','Compare 11111 and 11011. The second pattern has white in the middle, so it does not trigger the finish check.'],
+stillWide:['Are both ends still on black?','After moving forward, only the two outside sensors have to see black.','If both are still dark, the robot has found the finish. Otherwise it treats the mark as a crossing and turns left.','','Think of stepping across a narrow stripe and a broad rectangle. One step can take you past the stripe while leaving you inside the rectangle.'],
+wide:['Stop at the finish','The wide mark continued under both outer sensors. The robot can now finish exploring.','It drives forward for 600 milliseconds, stops for one second and leaves the scanning loop. The saved choices are ready for simplification.','','The first test checked five spots, the second only two. The finish needs both tests to pass.'],
+crossLeft:['Turn left at a crossing','The outside sensors no longer both see black after the first short move. The robot treats this as a crossing.','It rolls forward another 300 milliseconds, turns left and saves L. Fresh readings can still trigger the later side checks in this pass.','','Try Wide mark and clear the checkbox to model the second reading.'],
+confirmLeft:['Is the left opening still there?','The robot waits five thousandths of a second and checks for black on the left and white on the right again.','A short-lived reading can disappear. A confirmed pattern leads to a left turn. Either way, the next independent check looks at the right side.','','A flash of black that disappears on the second reading adds no L to the list.'],
+isRight:['Is there a right opening?','The robot checks for white on the left pair and black on the right pair. It checks this even if it just made a left turn.','A right opening might be a corner or a side branch. First the robot waits 5 milliseconds to check that the reading is stable.','','If the robot has just turned, the sensors may now face a different part of the track.'],
+confirmRight:['Is the right opening still there?','The robot looks for the same pattern a second time after 5 milliseconds.','If the right opening disappears, it resumes following the line. If the opening stays, it rolls forward for 200 milliseconds to look beyond the branch.','','At a fork there may still be a line in front. At a corner the robot will need to turn.'],
+right:['Does the line continue ahead?','After moving forward, the robot checks the three middle sensors. One black reading is enough to suggest a path ahead.','If the line continues it follows it for 300 milliseconds and saves F. Otherwise it approaches the right turn for 300 milliseconds, turns and saves R.','','Try Right turn and change the checkbox. See how the second reading changes the direction.'],
+straight:['Continue straight','At least one middle sensor still sees the line. The robot chooses the straight branch.','It keeps adjusting both wheels for 300 milliseconds, then saves F and returns to regular steering.','','In the example, this is the junction halfway up the long vertical line.'],
+rightTurn:['Take the right turn','None of the middle sensors found a line ahead. The robot chooses the right opening.','It advances another 300 milliseconds, pivots to the right until it detects the line, follows it for 300 milliseconds and records R.','','At the upper corner the robot has no straight path, so it turns right.'],
+debug:['Inspect the raw readings','This optional test prints numbers from the five sensors so a teacher can compare readings over black and white.','It takes four samples per sensor, averages them and prints one row at a time. It repeats continuously. This diagnostic is disabled during ordinary operation.','','Use the slider to see how raw values relate to darkness.'],
+debugLine:['Inspect the line position','This optional test displays sensor values and the estimated position of the line.','It prints the stored readings before computing the next position. The first readings may be zero. The test is disabled in the normal run.','','Move the line to the center. A position near 2,000 means the tape is centered.'],
+dead:['Has the line ended?','When neither side pair sees a branch, the robot checks whether every sensor sees white.','A centered robot usually sees black in the middle and keeps driving. Five white readings mean it treats this place as a dead end. A gap in the tape could fool it in the same way.','','Compare 00100 with 00000. A single dark spot in the center changes the decision.'],
+back:['Turn around','The robot cannot continue along the line ahead. It turns to find the line it just followed and travels back along it.','First the robot drives forward for 800 milliseconds. It then runs the wheels in opposite directions for at least 600 milliseconds. A sensor checks when the line comes back into view. The robot records B to tell its future self that this branch led nowhere.','','B means turn the body around and then drive forward. The robot does not drive backward all the way to the junction.'],
+save:['Remember one choice','Think of a notebook with 100 spaces. Each time the robot chooses a direction it writes one letter in the next empty space.','The program keeps both the list and a count of how many spaces are filled. When all 100 are full, additional choices cannot be saved.','','If L and B are already stored, the count is 2. Writing L in space 2 gives L B L and increases the count to 3.'],
+pid:['Follow the black line','The robot needs constant small adjustments between turns. It checks where the black line sits under the front sensors and tries to bring it back under the middle.','If the line moves to the right, the robot gives the left wheel more power and the right wheel less. The body bends to the right. After one correction it checks for another junction.','','Try moving the line slider in Line following. Watch how a small change can make one wheel speed up while the other slows down.'],
+finish:['Finish exploring','The robot has confirmed the broad finish mark and stopped its wheels. It still has one job to do before the second trip.','The first list contains everything the robot tried, including mistakes. It now makes a second list that removes recognized detours.','','A function can call another function before it finishes. Here the scan asks the shortcut routine for help before giving control back to the startup instructions.'],
+more:['Are there more letters to read?','Imagine two pieces of paper. One holds the original trip. The other starts empty and will hold a shorter version.','The robot reads one letter at a time from the original until none remain. Reaching the end means the new list is ready for replay.','','For six letters the counter visits 0, 1, 2, 3, 4 and 5. When it reaches 6 it stops.'],
+copy:['Copy the next letter','The program adds the next original direction to the end of the working list. It always adds the letter before checking for a shortcut.','This lets the robot discover a detour as soon as the third letter of that detour arrives. The original trip stays intact.','','After copying L and B, the working list reads L B. Copying the next L makes L B L. Now a shortcut is possible.'],
+three:['Are there three letters yet?','The shortcut rules all describe three consecutive moves. With one or two letters, there is too little information to use a rule.','When the working list contains at least three letters, the program takes only its last three. Any earlier letters stay where they are.','','For F L B L, the three letters to inspect are L B L. The first F stays unchanged.'],
+rules:['Do the last three moves form a detour?','Use the Path reduction table. Find the first move on the left and the third move along the top, with B in the middle. This suggests the robot went into a branch and came back out.','Imagine facing north. Turn left to face west, turn around to face east, then turn left to face north again. Back at the original junction, you can face north by simply continuing forward.','','Try L B F. After turning left and returning, going straight takes you to the right of the original approach. The replacement is R.'],
+replace:['Replace three moves with one','Once the robot finds a matching rule, it crosses out the last three letters and writes the shortcut in their place.','The new list becomes two letters shorter. The program continues copying and checking, so a shortcut can become part of another group later.','','Start with F L B L. Replacing the final L B L with F leaves F F.'],
+skip:['Keep the letters','Sometimes the newest three moves describe an ordinary section of the route. The program has no reason to change them.','The robot leaves the list intact and reads the next original letter if one remains. The group it examines will then change.','','F F R contains no turn back. The next R changes the group under consideration to F R R. Neither group is removed.'],
+index:['Start at the first letter','The robot has a fresh set of directions. It needs a bookmark so it always knows which direction comes next.','That bookmark starts at the first letter. The robot moves it only when it reaches a junction and takes a direction from the list.','','In F F R R, the letters at positions 0 and 1 are F. Positions 2 and 3 hold R.'],
+cross:['Has the robot reached a junction?','During replay the robot watches for two neighboring sensors on either side seeing black. This is the same first test it used while exploring.','If neither pair sees black, it keeps steering and leaves the bookmark alone. At a junction it checks whether another saved direction is available.','','If a straight section takes 50 steering corrections, it still consumes no letters. The list describes choices at junctions, not time or distance.'],
+done:['Have all the directions been used?','The bookmark points to the next direction. The robot compares that position with the total number of letters it saved.','If the bookmark reaches the length of the list, there is no new direction to read. At that junction the robot advances a little and stops. Otherwise it reads the next letter.','','With four letters, position 3 is the last valid one. Position 4 means the list has run out.'],
+take:['Read one direction','The robot takes the letter under its bookmark and keeps that letter long enough to perform the move. Then it slides the bookmark to the next space.','Reading and moving the bookmark are separate steps. Doing them in that order ensures the robot uses the first instruction and never uses the same entry twice.','','At position 2 of F F R R the robot reads R. The bookmark moves to 3, but the robot still acts on the R it just read.'],
+execute:['Make the saved move','The saved letter now becomes a real movement. L means left, R means right, F means forward and B means turn around.','On this trip the robot follows the saved choice instead of exploring the options again. After the move it returns to small steering corrections.','','The first F lets the robot pass the dead end. The next F takes it past the branch on its right.'],
+again:['Steer toward the next junction','The route tells the robot what to do at a choice point. Between those points the robot still has to stay over the black line.','The robot reads the line, changes wheel power and checks for a junction again. It continues until the stop instruction returns from the replay routine.','','Imagine checking your place on a map only at intersections while still steering continuously along the road.'],
+haltRun:['Stop at the last junction','The robot detects a junction after it has used every letter. The program treats that as the end of replay.','It rolls forward for 200 milliseconds, sends zero power to both wheels and waits one second before finishing replay. This trip uses the end of the direction list to decide when to stop.','','If the saved list were empty, the robot would stop at the first detected junction.'],
+sample:['Read each sensor four times','Each sensor measures reflected light and sends the board a number. A reading may change slightly even when the robot is still.','To reduce the effect of small changes the robot takes four measurements per sensor, adds them and divides by four. It repeats this for all five sensors.','','Four readings of 390, 400, 410 and 400 add to 1,600. Dividing by four gives 400.'],
+scale:['Turn readings into darkness scores','In this sketch, smaller raw numbers mean darker surfaces. For steering it is easier to work with a score that grows as the surface gets darker.','A raw value of 300 becomes 1,000. A value of 600 becomes 0. The program keeps every score within those limits, even if a raw reading goes beyond the expected range.','','Set the reading to 450. It is halfway between 300 and 600, so its darkness score is 500.'],
+position:['Find where the line sits','Imagine a ruler across the front of the robot. Mark the sensor positions 0, 1,000, 2,000, 3,000 and 4,000. The center mark is 2,000.','A sensor that sees more black gets a stronger vote. The robot multiplies each position by its darkness score and adds the results. It also totals the scores so it can calculate an average later.','','If only the middle sensor sees black, the answer will be 2,000. If the next sensor to the right sees equally strong black, the answer shifts halfway to 2,500.'],
+lost:['Has the line disappeared?','The robot needs a way to steer even if the tape slips out from under its sensors. First it asks whether any sensor has a strong enough reading.','If no darkness score is above 200, the program falls back on the last side it remembers. If the line is visible, it calculates a fresh position.','','This recovery check belongs to steering. During exploration, a separate all-white test can trigger a full turn back.'],
+fallback:['Use the last known side','If the robot loses sight of the line, it remembers where it saw the line last. This gives it a direction to search.','A previous position below 2,000 means the line was on the left. The robot reports 0 to request a strong left correction. Otherwise it reports 4,000 for a strong right correction.','','Try 1,900 and then 2,000. At exactly 2,000 the less-than test is false, so the robot selects the right side.'],
+mean:['Calculate the line position','The line is visible, so the robot can combine the sensor votes into one location. A darker reading has more influence on the answer.','Divide the sum of weighted positions by the total darkness score. Keep the answer in memory so the robot can use it later if it loses sight of the line.','','Scores of 600 at 2,000 and 400 at 3,000 give (600 × 2,000 + 400 × 3,000) ÷ 1,000 = 2,400. The line is slightly right of center.'],
+error:['Decide how strongly to steer','The target is 2,000, the middle of the sensor row. The difference between the measured position and the target is called the error. A positive error means the line is to the right.','The robot considers both how far off center it is and how quickly that difference changed. The first term responds to distance from the center. The second responds to changes between readings.','','At position 2,400 the error is 400. If the previous error was also 400, the change is zero. The correction is 0.15 × 400 = 60.'],
+power:['Adjust both wheels','The robot steers by driving one wheel harder than the other. When the left wheel moves faster, the robot curves right. When the right wheel moves faster, it curves left.','Start both commands at 100. Add the correction to the left and subtract it from the right. Large corrections are limited. Each wheel stays within −100 and 100. Negative values request reverse motion.','','With a correction of 60, the left request of 160 is capped at 100 and the right becomes 40. This turns the robot toward a line on its right.'],
+timed:['Follow the line for a set time','After a turn, the robot may need a moment to straighten out. This helper keeps adjusting wheel power until a chosen amount of time has passed.','It checks the clock, performs a steering correction and checks again. Once the time is up, it commands both motors to stop.','','For a 300 millisecond recovery that starts at 1,000, the loop runs until the clock reaches at least 1,300.'],
+forward:['Drive straight ahead','Give both wheels the same positive power so they roll forward together. This is a simple movement that does not check the line while waiting.','The robot uses this movement when it needs to look just beyond a junction. The distance depends on wheel speed, grip and the length of the wait.','','A 200 millisecond approach requests equal power on both wheels. The wheels keep their last command until another instruction changes it.'],
+ll:['Turn to the left','The robot rolls a little way into the junction. Then it spins its left wheel backward and its right wheel forward, swinging the front toward the left.','After 200 milliseconds it starts checking the far-left sensor. It continues pivoting until that sensor sees enough of the line. Then it follows the line for 300 milliseconds.','','The line tells the robot when to stop turning. The animation shows an approximate corner because the actual angle depends on the track.'],
+rr:['Turn to the right','The robot rolls into the corner, then drives the left wheel forward and the right wheel backward. The front swings right.','After the first 200 milliseconds, the outside sensor on the right watches for the new line. Once the score reaches 100, the robot follows the line for another 300 milliseconds.','','Compare the left and right routines. Their motor signs and the sensor they watch are reversed.'],
+ut:['Turn back toward the line','At a dead end, the robot drives forward for 800 milliseconds before it starts turning left.','It pivots for at least 600 milliseconds. Then it watches the leftmost sensor until its darkness score reaches 100. It follows the recovered line for 300 milliseconds.','','The diagram shows a half turn. The program has no angle measurement, so the real turn depends on the tape and wheel speed.'],
+move:['Request wheel power','Every movement can be described with three values. How hard should the left wheel turn? How hard should the right wheel turn? How long should the program wait?','The robot first sends both power requests to the motor controller. It then waits for the specified time. Waiting alone does not cancel the earlier command.','','Two full-power commands with a 200 millisecond wait drive the robot forward briefly. Two zero commands with no wait tell it to stop immediately.'],
+motor:['Send signals to the wheels','The motor driver needs electrical signals. The robot translates each wheel command into a direction and a strength.','Each request is limited to the range −100 to 100. The sign selects forward or reverse. The size becomes a number from 0 to 255. A zero command uses a separate stop setting.','','A command of 50 maps to 127 because 50 × 255 ÷ 100 is 127.5 and the sketch keeps whole numbers. That is about half of the available signal range.']
+}
+
+for(const [key,a,b,m,...lesson] of setupGroups)lessons[key]=lesson
+function gate(c,f,maze){
+ c.innerHTML='<form class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg><h3>'+(maze?'Maze code locked':'Source code locked')+'</h3>'+(maze?'Maze.ino needs its own password.':'A TA can unlock the main, sensor and motor files together.')+'<input type="password" required autocomplete="off" aria-label="Password" placeholder="'+(maze?'Maze':'TA')+' password"><button>Unlock '+(maze?'Maze.ino':'3 files')+'</button><div role="alert"></div>Explore the flowcharts and lessons while the code is locked.</form>'
+ const form=c.firstChild,input=form.querySelector('input'),status=form.querySelector('[role=alert]')
+ 
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const version=lockVersion,btn=form.querySelector('button'),pw=input.value
+ input.value='';btn.disabled=true;status.textContent='Checking…'
+ if(!crypto.subtle){status.textContent='Open this file in a browser with Web Crypto support.';btn.disabled=false;return}
+ try{
+ const data=Uint8Array.from(atob(vault[+maze]),v=>v.charCodeAt(0))
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey'])
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])
+ const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.slice(28))
+ if(version!==lockVersion||!form.isConnected)return
+ const [texts,notes]=JSON.parse(new TextDecoder().decode(clear))
+ Object.assign(sources,texts)
+ for(const [k,note] of Object.entries(notes))lessons[k][3]=note
+ source(f);renderLesson()
+ }catch{if(version===lockVersion&&form.isConnected){status.textContent='Incorrect password. Try again.';btn.disabled=false;input.focus()}}
+ }
+}
+const unlocked=f=>Object.hasOwn(sources,files[f])
+let lockVersion=0,viewer='',chosen=0
+const originalNotes=Object.fromEntries(Object.entries(lessons).map(([k,a])=>[k,a[3]]))
+function lockAll(){
+ lockVersion++;viewer='';$('reading').close();$('readingBody').replaceChildren();$('readingTitle').textContent=''
+ for(let k in sources)delete sources[k]
+ for(let k in lessons)lessons[k][3]=originalNotes[k]
+ $('code').replaceChildren();$('codeHint').textContent='Choose a line to inspect its lesson'
+ renderLesson()
+ 
+ source(chosen)
+}
+window.addEventListener('pagehide',()=>{lockAll()})
+function highlight(s){
+ return s.split(/(\/\/.*|'[^']*'|"[^"]*"|\b(?:void|int|float|long|short|unsigned|char|bool|if|else|while|for|return|break|true|false|define)\b|\b\w+(?=\()|\b\d+(?:\.\d+)?\b)/g).map((v,i)=>i%2?'<span class="'+(v.startsWith('//')?'comment':/['"]/.test(v)?'str':/^\d/.test(v)?'num':s.includes(v+'(')?'fn':'kw')+'">'+esc(v)+'</span>':esc(v)).join('')
+}
+function source(f=$('follow').checked?sel.f:chosen,pick=0){
+ const c=$('code'),typing=c.querySelector('input')
+ if(typing?.value&&f!==chosen&&$('follow').checked){$('follow').checked=false;f=chosen}
+ $('secure').hidden=!Object.keys(sources).length
+ $('file').selectedIndex=chosen=f
+ const key=f+'-'+unlocked(f),changed=viewer!==key;viewer=key
+ $('codeHint').hidden=!unlocked(f);c.classList.toggle('locked',!unlocked(f))
+ if(!unlocked(f)){
+  $('range').textContent='Locked'
+  if(changed){gate(c,f,f==1);if(!globalThis.crypto?.subtle)c.querySelector('[role=alert]').textContent='Web Crypto unavailable. Use a browser that supports secure local files.'}
+  return
+ }
+ const active=sel.f===f
+ if(changed){
+  const lines=sources[files[f]].split(/\r?\n/);if(lines.at(-1)==='')lines.pop()
+  c.innerHTML=lines.map((s,i)=>'<div tabindex="0" role="button" data-n="'+(i+1)+'" class="line"><span>'+highlight(s)+'</span></div>').join('')
+  for(const r of c.children){r.onclick=()=>fromLine(f,+r.dataset.n);r.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();r.click()}}}
+ }
+ const target=pick||(active?sel.a:0)
+ $('range').textContent=pick?'L'+pick:active?'L'+sel.a+(sel.b==sel.a?'':'–'+sel.b):c.children.length+' lines'
+ for(const r of c.children){let i=+r.dataset.n;r.classList.toggle('lit',active&&i>=sel.a&&i<=sel.b);r.classList.toggle('picked',pick==i)}
+ if(target&&c.children[target-1]&&(pick||$('follow').checked||changed))c.scrollTop+=c.children[target-1].getBoundingClientRect().top-c.getBoundingClientRect().top-55
+ else if(changed)c.scrollTop=0
+}
+$('file').onchange=e=>{$('follow').checked=false;source(e.target.selectedIndex)}
+$('follow').onchange=()=>source()
+$('focusLine').onclick=()=>{$('follow').checked=true;source()}
+$('secure').onclick=lockAll
+function fromLine(f,line){
+ if(!unlocked(f))return
+ const x=sources[files[f]].split(/\r?\n/)[line-1]?.trim()
+ const options=list.filter(s=>s.f===f&&s.a<=line&&line<=s.b).sort((a,b)=>(a.b-a.a)-(b.b-b.a))
+ if(!x||/^(\/\/|\/\*|\*)/.test(x)||/^[{};\s]+$/.test(x)||!options.length){source(f,line);modal('Line '+line,'<p>This line is a comment, a structural line or has no separate lesson.</p>');return}
+ const s=options[0]
+ choose(s.key);source(f,line);if(innerWidth<=1050)$('guide').scrollIntoView()
+ $('codeHint').innerHTML=options.length>1?'Steps on line '+line+' '+options.map(t=>btn(t.key,num(idx(t))+' · '+esc(t.title))).join(''):'Choose another line to see its explanation'
+}
+
+function uniqueSVG(s){const prefix='fig'+(++svgId)+'-';return s.replace(/(id="|url\(#)(tip|grid|rubber|pcb|shadow)\b/g,(_,lead,name)=>lead+prefix+name)}
+
+let svgId=0
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+// Lesson entries use original tab names, inclusive line ranges, and explicit flow destinations.
+const chapters=['Overview','Scan maze','Simplify path','Replay route','Line following','Motor control','Board setup']
+const groups=chapters.map(()=>[]),funcs={},all={}
+let group,fn
+function begin(ch,name,f,first,last,key,title,fig,tip,body,old=key){
+ group=ch;groups[ch].push(name)
+ fn=funcs[name]={name,f,first,last,ch,steps:[]}
+ add(key,first,(name.length>16?'Start|':'Start · ')+name,title,fig,tip,body,old,'start')
+}
+function add(key,range,label,title,fig,tip,body,old=key,kind='action'){
+ let [a,b=a]=String(range).split('-').map(Number)
+ const s={key,a,b,label,title,fig,tip,body,old,kind,fn:fn.name,f:fn.f,ch:group}
+ fn.steps.push(s);all[key]=s;return s
+}
+function ask(key,range,label,title,fig,tip,body,yes,no,old=key){
+ Object.assign(add(key,range,label,title,fig,tip,body,old,'ask'),{yes,no})
+}
+function end(key,range,label,title,fig,tip,body,old=key){
+ add(key,range,label,title,fig,tip,body,old,'end')
+}
+function jump(key,caption){Object.assign(fn.steps.at(-1),{jump:key,caption})}
+function link(name){fn.steps.at(-1).call=name}
+begin(0,'setup()',0,39,54,'start','How does the robot solve a maze?','overview','The robot explores the maze once, remembers its turns and uses a shorter list on its next trip.','Arduino runs setup() once when the board starts. It prepares the robot, calls scanMaze() and later calls runMazePATH(). Each call hands control to another function. When that function finishes, setup() continues on the next line.')
+add('init',40,'initt()|Prepare the board','Get the board ready','pins','The robot needs a way to listen to the switch and send commands to its wheels.','The parentheses mean “run this function now.” Here initt() sets up the board. Its spelling has two t’s at the end. When it returns, setup() moves on to the driving settings.')
+link('initt()')
+add('settings',45,'Set speed and steering','Choose the starting values','gains','The robot starts with a wheel power request of 100. Two numbers tell it how strongly to steer.','Kp responds to how far the line is from the center. Kd responds to how much that error changed since the last reading. These are starting values. The wheel requests will change as the robot follows the line.')
+ask('checkSW',47,'Switch LOW?','Can the robot start?','switch','A LOW signal keeps the robot waiting. HIGH lets it continue.','A while loop checks the same question again as long as its answer is true. If the signal is already HIGH, the robot can leave the loop without waiting for a new press.','checkSW','wait')
+add('wait',47,'Wait 500 ms','Wait half a second','wait','The switch check is over. The robot pauses for 500 milliseconds.','There are 1,000 milliseconds in a second. This delay happens after the loop, so it runs once when the switch is HIGH.')
+add('scan',49,'scanMaze()|Explore and simplify','Explore the maze','overview','The first trip gives the robot a list of decisions.','scanMaze() keeps checking for branches. When it confirms the finish, it calls Cal_LSRB_ALGORITHM() before it returns. That is why setup() never needs a separate call to shorten the list.')
+link('scanMaze()')
+ask('pause',51,'Switch LOW?','Put the robot back at the start','switch','A person needs to put the robot at the original starting point, facing the same way.','This second switch check works like the first one. LOW gives you time to reposition the robot. If the switch is already HIGH, the program moves on even if nobody has moved the robot yet.','pause','wait2')
+add('wait2',51,'Wait 500 ms','Get ready to replay','wait','The second 500 ms pause comes after the second switch check.','The board has no way to tell whether the robot is back at the start. It only knows that the switch check has finished.','pause')
+add('run',53,'runMazePATH()|Follow the shorter list','Follow the saved choices','replay','At each junction the robot reads the next letter from the shorter list.','The robot still uses its sensors to steer. Its choice of direction now comes from memory. When runMazePATH() returns, the robot has finished the second trip.')
+link('runMazePATH()')
+end('setupEnd',54,'End · setup()','What happens after setup()?','life','The two trips are finished. Arduino now starts calling loop() repeatedly.','Returning from a function gives control back to the code that called it. Arduino automatically switches from setup() to loop() here.','start')
+link('loop()')
+begin(0,'loop()',0,56,58,'stop','Why does the robot stay stopped?','life','Arduino keeps calling loop() after setup() finishes.','This robot does all of its exploring and replaying during setup(). The only job left for loop() is to keep requesting zero power.')
+end('stopCmd',57,'move() · zero power|End this call','Ask both wheels to stop','stop','Both wheel power requests are zero. The wait is also zero.','A delay of zero does not skip the motor command. Arduino calls loop() again when it reaches the closing brace, so the same request repeats.','stop')
+link('move()')
+
+begin(1,'scanMaze()',1,33,62,'scanStart','How does the robot choose a turn?','sensor:L','Read the five sensors from the robot’s own left to its right. The middle sensor is S2.','Below 400 means black. Above 400 means white. Exactly 400 is neither. Each pass starts by looking for a black pair at either edge. With a pair, test a wide mark, then the left side, then the right side. Without a pair, check for a dead end. Ordinary passes finish with pid().','sense')
+add('cycle',34,'Begin a new pass','Repeat until the finish','cycle','A loop lets the robot keep making decisions while it drives.','The loop has no fixed number of trips. Only the confirmed finish uses break to leave it. Turning around at a dead end still leads to another pass.','sense')
+ask('sense',35,'Either side pair|black?','Is there a junction?','sensor:L','Look for two black sensors together on one side. One dark sensor by itself is not enough.','Both S0 and S1 must see black, or both S3 and S4 must see black. AND joins the two sensors in a pair. OR means either pair works. If the first pair passes, the robot can skip testing the other pair.','isWide','dead')
+ask('isWide',36,'All five black?','Could this be the finish?','sensor:X','A crossing and a finish mark can both cover all five sensors.','This is the first check inside the junction branch. Five black readings only tell us the mark is wide. The robot needs a second look farther ahead. If even one sensor fails, it checks for a left opening.','probeWide','isLeft')
+add('probeWide',37,'FF() · 200 ms','Look beyond the first stripe','wide','Roll straight for 200 ms before checking again.','FF() gives both wheels the same forward command. As the robot moves, the sensors reach a different part of the tape. The next test uses new readings.','isWide')
+link('FF()')
+ask('stillWide',38,'S0 and S4|still black?','Did the wide mark continue?','wide','This time only the two outside sensors have to see black.','If both ends still see the mark, the robot treats it as the finish. If either end is no longer black, it takes the crossing branch and turns left.','finishDrive','crossLeft')
+add('finishDrive',39,'FF() · 600 ms','Drive onto the finish','finish','After the first 200 ms check, the robot drives forward for another 600 ms.','The second forward movement happens only after both outside sensors confirm the mark. Keep it separate from the short movement used to test the mark.','wide')
+add('wide',39,'move() · zero power|Wait 1,000 ms','Stop for one second','finish','The robot requests zero power on both wheels and waits 1,000 ms.','The robot has found the finish. It must now leave the exploration loop so it can work with the recorded route.')
+add('breakScan',39,'break · leave the loop','Leave the loop','cycle','The finish is the one case that skips the normal steering step.','break jumps out of the nearest loop. It does not exit the whole function. The next instruction is the shortcut calculation after the loop.','finish')
+jump('finish','After the loop')
+add('crossLeft',41,'LL() · 300 ms approach','Take the crossing to the left','turn:L','If the wide mark clears, move forward for another 300 ms before turning left.','The number is the approach time. LL() then pivots until the line can be found again. The robot records its choice after that movement returns.')
+link('LL()')
+add('saveCross',41,'AddPATH() · store L','Save the crossing choice','save:L','Append L to the recorded route if space remains.','Notice where this branch goes next. The left-opening check is a separate if, so the sensors can be read again after the turn.','crossLeft')
+link('AddPATH()')
+ask('isLeft',43,'S0, S1 black and|S3, S4 white?','Is there an opening on the left?','sensor:L','S0 and S1 must both see black. S3 and S4 must both see white.','The middle reading does not decide this test. These are fresh readings, so they may differ from the values before a crossing turn. If the pattern fails, continue to the independent right check.','delayLeft','isRight')
+add('delayLeft',44,'Wait 5 ms','Give a flicker time to pass','confirm','Wait five thousandths of a second.','A very short dark patch could look like an opening for an instant. The wait gives the robot a chance to check the same pattern again.','confirmLeft')
+ask('confirmLeft',45,'Same left pattern|after 5 ms?','Is the left opening still there?','confirm','Repeat the left and right pair tests with new readings.','If the pattern disappears, skip the turn and do not save L. The right check still runs. A failed confirmation is not a dead end.','left','isRight')
+add('left',46,'LL() · 500 ms approach','Turn left','turn:L','Drive forward for 500 ms to bring the wheels closer to the corner, then pivot left.','LL() handles the turn and finds the line again. It uses the outside sensor, so the program does not command an exact angle.')
+link('LL()')
+add('saveLeft',46,'AddPATH() · store L','Remember the left turn','save:L','Save one L after the turn finishes.','Next, check the right side using fresh readings. This is a new if statement. It can still run after a successful left turn.','left')
+link('AddPATH()')
+ask('isRight',49,'S0, S1 white and|S3, S4 black?','Is there a right opening?','sensor:R','S0 and S1 must both see white. S3 and S4 must both see black.','A right opening could be a corner or a side road. First confirm the opening. If the pattern fails, go straight to the usual steering update.','delayRight','pid')
+add('delayRight',50,'Wait 5 ms','Pause before checking again','confirmR','The right pattern needs the same short pause as the left pattern.','Waiting by itself does not set the wheels to zero. It delays the next check.','confirmRight')
+ask('confirmRight',51,'Same right pattern|after 5 ms?','Is the right opening still there?','confirmR','Read both side pairs again.','If the opening disappears, save nothing and continue steering. If it stays, the robot must look beyond the branch before picking a direction.','probeRight','pid')
+add('probeRight',52,'FF() · 200 ms','Move past the branch','ahead','Roll forward for 200 ms and take another look.','At the branch itself, a dark spot in the middle can belong to the junction. Moving ahead lets the robot check whether the straight path continues.','right')
+link('FF()')
+ask('right',53,'Any of S1, S2,|S3 black?','Can we still go straight?','ahead','Only one of the three middle sensors needs to see black.','OR lets any one of S1, S2 or S3 answer yes. The robot prefers straight over right. If all three black tests fail, it takes the right turn.','straight','rightTurn')
+add('straight',53,'pidTime() · 300 ms','Keep following the straight line','turn:F','Steer along the line for 300 ms.','This is a decision at a junction, so it earns a letter. The robot chooses straight even though it could have turned right.')
+link('pidTime()')
+add('saveF',53,'AddPATH() · store F','Remember the straight choice','save:F','The workshop calls straight S. In this sketch the stored letter is F for forward.','A plain section of line does not add F. The robot saves this letter because there was a right opening and it chose to continue ahead.','save')
+link('AddPATH()');jump('pid','Resume steering')
+add('rightTurn',54,'RR() · 300 ms approach','Take the right turn','turn:R','No middle sensor found a path ahead. The right opening is the way forward.','RR() first approaches for 300 ms. The left wheel then runs forward and the right wheel runs backward to pivot the robot.')
+link('RR()')
+add('saveR',54,'AddPATH() · store R','Remember the right turn','save:R','Append R after the right turn returns.','The robot now resumes steering. The all-white check belongs to the other side of the first decision, so it cannot run here.','save')
+link('AddPATH()');jump('pid','Resume steering')
+ask('dead',57,'All five white?','Has the line ended?','sensor:B','Only come here if the first test found neither black side pair.','If every sensor sees white, treat this as a dead end. If even one white test fails, just keep steering. A gap in the tape can look like a dead end.','back','pid')
+add('back',57,'Uturn() · turn around','Turn back toward the junction','turn:B','The robot turns its whole body around to find the line it just followed.','Uturn() rolls forward, pivots left and searches for the tape. The robot can then drive forward along the return path.')
+link('Uturn()')
+add('saveB',57,'AddPATH() · store B','Record the dead end','save:B','B means turn back. This letter helps the robot spot detours later.','For example, LBL means the robot turned left, came back and turned left again. On the replay it can go straight instead.','back')
+link('AddPATH()')
+add('pid',58,'pid() · follow the line','Steer and check again','line','Each ordinary pass ends with a small steering correction.','pid() locates the tape and adjusts the two wheels. After it returns, the loop begins again at the side-pair question. This steering update does not add a letter to the route.')
+link('pid()');jump('cycle','Repeat the loop')
+add('finish',60,'Cal_LSRB_ALGORITHM()','Shorten the recorded route','rules','Only a confirmed finish reaches this step.','After break leaves the loop, the robot uses the recorded turns to build a second list. The first list stays intact.')
+link('Cal_LSRB_ALGORITHM()')
+end('returnScan','61-62','Return to setup()','Go back to the main program','life','Exploration and simplification are complete.','return ends scanMaze(). The program continues at the second switch check in setup(). It does not drive itself back to the start.','finish')
+link('setup()')
+begin(1,'AddPATH()',1,1,6,'save','How does the robot save a turn?','save:L','The route is a list with room for 100 letters. AddPATH() receives one direction at a time.','The current length tells you where the next free slot is. Slot numbers start at zero, so a list with two letters uses slots 0 and 1.')
+ask('capacity',2,'Fewer than 100|letters stored?','Is there room left?','capacity','The highest valid slot is 99.','When the length is already 100, there is no room to write. The function returns without changing the list or its length.','append','returnAdd','save')
+add('append',3,'Write the new letter','Fill the next free slot','save:L','Imagine the list already contains L and B. Its length is 2.','The incoming L goes into slot 2, the third box. Writing the letter and updating the count are two separate actions.','save')
+add('count',4,'Increase length by 1','Move the count forward','save:L','The list now has three letters.','Increasing the count by one makes slot 3 the next free space. This is what an increment does.','save')
+end('returnAdd','5-6','Return to scanMaze()','Resume the scan','capacity','The caller continues just after the save request.','Whether the letter fit or the list was full, the function returns to the same place in the scan.','save')
+link('scanMaze()')
+
+begin(2,'Cal_LSRB_ALGORITHM()',1,8,31,'short','How does LBL become straight?','rules','Turn left, turn back, then turn left again. You end up facing the same way as if you had gone straight.','Look for the last three moves in the table. Replace those three with the single move under Keep. The table uses S for straight. In the Arduino route, that same move is stored as F.')
+add('clear',9,'Set short length to 0','Start a second list','memory','Keep the original route and start the working list at length zero.','Only the count needs to change. Any old letters outside the active length are ignored.','short')
+ask('more',10,'More original|letters to copy?','Which letter comes next?','memory','Read from the original list in order, starting at slot zero.','The input index advances once for every original letter. Stop when it reaches the original length, even if the working list has become shorter.','copy','returnShort')
+add('copy',11,'Copy one letter|Increase short length','Copy before looking for a shortcut','copy','Take one letter from the original route and put it at the end of the working list.','The length increases by one. The program can now check whether the newest letter completes a detour.')
+ask('three','12-16','At least three|working letters?','Look at just the last three','window','If there are fewer than three letters, there is nothing to compare yet.','When the list is long enough, take its third-last, second-last and last letters in that order. In FLBL, the first F stays outside the group.','rules','nextInput')
+ask('rules','18-26','Do the last three|match a rule?','Find the replacement','rules','Look up the three letters as one group. Read across to find the move to keep.','Every rule has B in the middle. For LBL, the two left turns and the turn back bring you through the junction facing straight. If there is no matching row, keep all three letters.','shrink','skip')
+add('shrink',28,'Reduce short length by 3','Remove the matching group','window','Move the end of the working list back by three spaces.','The old letters can still be in memory. They are outside the active part until another letter is written over them.','replace')
+add('replace',28,'Write replacement|Increase length by 1','Write one letter in their place','replace','Three letters out and one letter in makes the list two letters shorter.','The sketch writes F for a straight move. It then continues to the next original letter. It does not repeatedly simplify the same window.')
+jump('nextInput','Continue')
+add('skip',28,'Keep all three letters','Leave an unmatched group alone','skip','A group such as FFR has no turn back in the middle.','No rule matched, so the count and letters stay as they are. This is the path taken when the replacement test fails.')
+add('nextInput','10','Advance input index','Move to the next original letter','memory','The loop checks at most one group for each original letter.','A replacement can become part of a later group when another letter arrives. This method removes known detours, but it does not guarantee the shortest route in every maze.','more')
+jump('more','Repeat')
+end('returnShort','30-31','Return to scanMaze()','The shorter list is ready','replace','The original six choices LBLFRR have become FFRR.','There are now four decisions to replay. That compares decision counts only. It does not measure distance or driving time.','short')
+link('scanMaze()')
+
+begin(3,'runMazePATH()',1,64,80,'runStart','How does the robot replay the route?','replay','The robot starts at the beginning of the shorter list and follows the line again.','Every time a side pair sees black, the robot checks its next stored choice. Between junctions it steers without using up any letters.','index')
+add('index',65,'Set route index to 0','Start with the first letter','replay','The index is a bookmark for the next choice.','Slot zero holds the first letter. The bookmark tells the robot where to look. It does not erase letters as it goes.')
+add('runCycle',66,'Begin a replay pass','Look for the next junction','line','Keep repeating the junction test as the robot moves.','The program only returns from this loop when it detects a junction after using the whole route.','again')
+ask('cross',67,'Either side pair|black?','Is it time to read a letter?','sensor:R','S0 and S1 together or S3 and S4 together can trigger a lookup.','The robot uses the same side-pair test as in exploration. A plain line sends it directly to pid(), without changing the index.','done','again')
+ask('done',68,'Index at or past|the list length?','Are all the letters used?','used','Check the index before reading another letter.','A four-letter route has slots 0 through 3. Index 4 means the list is exhausted. Stop at this junction without trying to read slot 4.','haltRun','take')
+add('haltRun',68,'FF() · 200 ms','Roll forward at the last junction','finishReplay','The robot advances for 200 ms.','Replay does not repeat the wide-mark test. Any qualifying junction after the last letter triggers this stop sequence.')
+add('haltZero',68,'move() · zero power|Wait 1,000 ms','Stop the wheels','finishReplay','Request zero power and wait one second.','After the wait, return leaves the function. There is no additional steering correction on this path.','haltRun')
+end('returnRun',68,'Return to setup()','Finish the second trip','life','The replay function has finished its job.','Control returns to setup(). Arduino will then call loop() repeatedly to keep the wheels stopped.','haltRun')
+link('loop()')
+add('take',70,'Read the current letter','Read before advancing','take','At index 2 in FFRR, the robot reads R.','Keep the chosen letter separately. Moving the index afterward will not change the direction that was just read.')
+add('advance',71,'Increase index by 1','Move the bookmark','take','The bookmark now points to slot 3, but the current move is still R from slot 2.','Incrementing before dispatch makes the next junction use the next slot.','take')
+add('execute','73-76','L → LL()     R → RR()|F → FF()     B → Uturn()','Which movement does the letter call?','dispatch','Use the direction captured before the index moved.','L, R and F use 400 ms for the approach or forward drive on replay. B calls Uturn(), which has its own timing. Only the movement for the saved letter runs.')
+add('again',78,'pid() · follow the line','Steer toward the next junction','line','The robot updates its steering after a normal move or a plain section of line.','The next pass checks for another junction. Using the final letter alone does not stop the robot. It must find another side pair first.')
+link('pid()');jump('runCycle','Repeat the loop')
+begin(4,'pid()',2,54,66,'error','How does the robot steer?','line','The robot wants the black line under the middle sensor. That position is 2,000.','pid() asks ReadLine() where the line is. It uses the current error and the change in error to adjust the wheels. Despite the name, this controller uses P and D only.')
+add('measure',55,'ReadLine() · find position','Find the line first','weights','A position of 2,400 means the line sits a little to the right of center.','ReadLine() combines the five sensor scores into one position. The number it sends back is called its return value.','position')
+link('ReadLine()')
+add('calculate','56-58','Find error and correction','How far should we steer?','pd','Subtract the center position from the measured position. A positive error means the tape is to the right.','The P term responds to the current error. D responds to the change from the previous error. Add the two terms, drop the fractional part, then remember the current error for the next update.','error')
+add('power','59-64','Adjust and limit both wheels','Turn by changing wheel power','power','Add the correction on the left and subtract it on the right.','The larger request may go above 100. Each wheel is limited separately to the range from −100 to 100. A negative command means reverse.')
+end('powerSend','65-66','move() · zero delay|Return to caller','Send the wheel commands','power','The motor command takes effect even with no wait.','The caller can immediately check the line again. This is how many small adjustments keep the robot near the tape.','power')
+link('move()')
+begin(4,'ReadLine()',2,25,52,'position','Where is the tape?','weights','Think of a ruler across the five sensors. The far left is 0 and the far right is 4,000.','ReadLine() turns five darkness scores into one position. A stronger score pulls the answer closer to its sensor.')
+add('readScores','26-33','Read() · get five scores','Start with darkness scores','scale','Clear the running totals and ask Read() for five calibrated scores.','A raw reading and a darkness score are different numbers. The position calculation uses scores.','scale')
+link('Read()')
+add('votes','34-45','Weigh each sensor','Let the darker spots count more','weights','For each score above 10, multiply the score by the sensor position. Add these products and also add the contributing scores.','With the alternate background setting, each score first becomes 1,000 minus that score. This changes the scores used here. The raw junction tests are separate.','position')
+ask('lost',46,'No score|above 200?','Has the line disappeared?','lost','A visible line needs at least one score strictly greater than 200.','A score of 200 can contribute to the total without proving that the line is visible. That is why the robot checks visibility before it divides.','fallback','mean')
+end('fallback','47-49','Return 0 or 4,000','Use the last known side','lost','If the last good position was below 2,000, return 0. Otherwise return 4,000.','When the robot loses the line it searches on the side it remembers. It does not overwrite the last good position with that guess.')
+end('mean','50-52','Save and return position','Find the weighted average','weights','Divide the total of the products by the total of the contributing scores.','Keep the whole-number part. This becomes the remembered position and the value returned to the function that asked for it.')
+begin(4,'Read()',2,15,23,'scale','Turn raw readings into scores','scale','On this robot a lower raw number means a darker surface. Steering is easier to understand if a larger score means darker.','Read() asks readPrivate() for averages and rescales each one. Its output is five scores from 0 to 1,000.')
+add('averages','16-17','readPrivate() · average','Average before converting','sample','Each score starts with an average of four measurements.','The same five storage slots can hold the raw averages first, then the converted scores.','sample')
+link('readPrivate()')
+end('clip','18-23','Map and limit each score|Return to caller','Stay within the scale','scale','A reading of 300 becomes 1,000. A reading of 600 becomes 0.','The mapping uses integer arithmetic. Any result above 1,000 or below 0 is clipped to the nearer limit.','scale')
+begin(4,'readPrivate()',2,1,12,'sample','Why take four readings?','sample','Sensors can give slightly different numbers even when the robot barely moves. Averaging helps smooth out small changes.','The outer loop runs four rounds. The inner loop visits S0 through S4 once per round. Four rounds of five readings give 20 measurements.')
+add('zeros','2-3','Clear five sums','Clear the old totals','sample','Start with a zero for every sensor.','The pointer parameter lets this function write results into the same five slots that its caller supplied.','sample')
+add('rounds','4-8','Four rounds of S0–S4','Work across each row','sample','Read all five sensors before starting another round.','Add each reading to the sum for its own sensor. Do not mix readings from different columns.','sample')
+end('average','9-12','Round each average|Return to caller','Round to a whole number','sample','Add 2 to each sum before dividing by 4.','Shifting 4 right by one bit gives 2. Adding that half-divisor lets integer division round these nonnegative sums to the nearest whole number.','sample')
+begin(4,'pidTime()',2,68,72,'timed','How long should steering continue?','timed','The robot sometimes needs to steer for a short period after a turn.','pidTime() checks elapsed time repeatedly. The number of steering updates depends on how quickly the board runs them.')
+add('startClock',69,'Remember start time','Read the clock','timed','millis() tells the board how many milliseconds have passed since startup.','Subtracting a saved start time from a later clock reading gives the elapsed time.','timed')
+ask('timeLeft',70,'Time left?','Should we steer again?','timed','Compare elapsed time with the requested duration.','For a 300 ms interval, an elapsed time of exactly 300 ms is already enough to leave the loop.','repeatPD','timeStop','timed')
+add('repeatPD',70,'pid() · steer once','Make one correction','pd','Read the line again and update the wheel power.','Each update uses a fresh measurement. The program checks the clock again afterward.','timed')
+link('pid()');jump('timeLeft','Check time again')
+end('timeStop','71-72','move() · zero power|Return to caller','End the timed movement','stop','When the interval ends, issue a separate zero-power command.','This explicit command is what stops the requested motion. A delay on its own would leave the earlier request in place.','timed')
+for(let raw of [true,false]){
+ const k=raw?'debug':'debugLine'
+ begin(4,raw?'viewSerial()':'viewReadLineSerial()',2,raw?74:84,raw?82:91,k,raw?'What do the sensors read?':'Which reading came first?',k,raw?'Each row shows five averaged raw numbers from left to right.':'The five stored scores print before the next position is calculated.','This optional diagnostic is disabled during normal startup. If enabled, it repeats forever and the normal maze program cannot continue.')
+ add(k+'Print',raw?'75-81':'85-90',raw?'Average and print five|raw readings':'Print five stored scores|then the new position','Read one row',k,raw?'Each value is followed by a comma and a tab. A new line separates each sample.':'The first five scores may be zeros. The final number already uses the next reading.',raw?'Look for the smallest reading in each row to find the darkest sensor.':'The next row begins with the scores updated by the previous position calculation.',k)
+ jump(k+'Print','Repeat forever')
+}
+for(let [name,lo,key,dir] of [['FF()',1,'forward','F'],['LL()',5,'ll','L'],['RR()',15,'rr','R'],['Uturn()',25,'ut','B']]){
+ let f=dir=='F',u=dir=='B',r=dir=='R',side=r?'right':'left',sensor=r?'S4':'S0'
+ begin(5,name,3,lo,lo+(f?2:8),key,lessons[key][0],'turn:'+dir,lessons[key][1],lessons[key][2])
+ if(f){end('ffEnd','2-3','move() · equal power|Return after the wait','Continue straight','turn:F','The same power request goes to both wheels.','The time tells the board how long to wait. It does not set a distance and it does not add a stop command.',key);link('move()');continue}
+ add(key+'Lead',lo+1,'FF() · '+(u?'800 ms':'approach'),'Move forward first','turn:'+dir,u?'Approach for 800 ms before the pivot.':'The caller supplies the forward approach time.','The approach gives the wheel axle room to turn at the corner.',key);link('FF()')
+ add(key+'Spin',lo+2,'Pivot '+side+' · '+(u?600:200)+' ms','Run the wheels in opposite directions','turn:'+dir,'The '+side+' wheel reverses while the other wheel goes forward.','The first pivot lasts '+(u?600:200)+' ms. The illustrated angle is approximate. The robot has no angle measurement here.',key)
+ ask(key+'Test',(lo+3)+'-'+(lo+4),sensor+' score|below 100?','Has the tape come back?','scale','Read() updates the scores. Look at '+sensor+' on the outside of the turn.','Below 100, keep searching. At 100 or above, begin recovery. This is a calibrated score, separate from the raw threshold of 400.',key+'More',key+'Recover',key)
+ add(key+'More',lo+5,'Keep pivoting and read','Look again','turn:'+dir,'Keep turning in the same direction and check again.','If the sensor never finds the line, this loop can continue indefinitely.',key);jump(key+'Test','Check '+sensor+' again')
+ end(key+'Recover',(lo+7)+'-'+(lo+8),'pidTime() · 300 ms|Return to caller','Settle onto the line','timed','Steer for 300 ms after finding the line.','The timed routine issues zero power at the end before control goes back to the caller.',key);link('pidTime()')
+}
+begin(5,'move()',3,71,73,'move','How does a movement work?','move','A movement has a left power request, a right power request and a waiting time.','The order matters. Send the wheel commands first, then wait. A zero wait still sends both commands.')
+add('send',72,'motor() · send power','Set both wheel signals','motor','motor() turns the two requests into direction and power signals.','Once those signals are set, the board waits for the requested time.','move');link('motor()')
+end('delayEnd','72-73','Wait, then return','What happens when the wait ends?','move','The board is free to run the next instruction.','The wheel request stays in effect until a new command replaces it.','move')
+begin(5,'motor()',3,35,69,'motor','How does a wheel get its signal?','motor','The sign chooses a direction. The size of the number controls the amount of power requested.','Each wheel has its own direction signals and a PWM output. PWM sends pulses to control motor power.')
+add('limitPower','36-40','Limit and convert power','Convert to a PWM value','motor','First keep each request between −100 and 100.','Multiply by 255 and divide by 100. Integer division drops the fraction, so either sign of 50 gives a magnitude of 127.','motor')
+add('leftPWM','42-54','Set left wheel outputs','Set the left channel','motor','Positive means forward and negative means reverse.','At a zero request the left channel sets both direction inputs HIGH and its PWM output to 255.','motor')
+end('rightPWM','56-69','Set right wheel outputs|Return to caller','Check the right channel','motor','The right wheel uses the same direction rules while moving.','At a zero request its direction inputs are also HIGH, but its PWM output is 0. The physical braking behavior depends on the hardware.','motor')
+begin(6,'Board settings',0,1,23,'pins','Which pins do what?','pins','These declarations give the board connections names. They apply to all four tabs in the sketch.','Motor connections use digital pins. Five sensors use analog inputs. This is a logical map from the program, with pins grouped by job.')
+all.pins.label='Start · board settings';all.pins.b=8
+for(let [k,a,b,fig,label] of [['limits',10,12,'capacity','Set list and sample sizes'],['calibration',13,16,'scale','Set sensor calibration'],['memory',18,20,'pd','Prepare steering values'],['lists',22,23,'memory','Prepare both route lists']]){
+ const l=lessons[k];add(k,a+'-'+b,label,l[0],fig,l[1],l[2],k,k=='lists'?'end':'action')
+}
+begin(6,'initt()',0,28,37,'boardInit','What gets set up first?','pins','Prepare the board before sending the first wheel command.','The two t’s in initt() are part of its name. This function opens serial communication, sets the motor pins as outputs and prepares the switch input.','init')
+add('serial',29,'Serial · 9,600 baud','Prepare the serial connection','debug','The board and serial monitor need matching communication speeds.','The serial monitor can display the readings sent by the diagnostic functions. Opening the connection alone does not start those tests.','init')
+add('outputs','30-35','Set motor pins as outputs','Send signals out','pins','Six pins carry commands from the board to the motor driver.','Each motor uses two direction signals and one power signal.','init')
+end('input','36-37','Set switch input|Return to setup()','Read the switch','switch','The switch pin uses the board’s internal pull-up.','The program checks the signal level. A LOW value holds the wait loop and a HIGH value lets it finish.','init')
+link('setup()')
+for(let w of [false,true]){
+ const name=w?'w()':'b()',l=w?25:26,k=w?'white':'black'
+ begin(6,name,0,l,l,k,'Is the surface '+k+'?','threshold','Read the selected sensor right now. The raw number is compared with 400.','A reading '+(w?'above':'below')+' 400 returns true. Exactly 400 returns false for both b() and w(). Each call gets a new reading.','threshold')
+ ask(k+'Q',l,'Raw reading|'+(w?'above':'below')+' 400?','Check a fresh reading','threshold','The test has only two possible answers, true or false.','The sensor number selects one analog input. This test uses the raw reading, before any calibration.',k+'T',k+'F','threshold')
+ end(k+'T',l,'Return true','The test passes','threshold','The reading is '+(w?'greater':'less')+' than 400.','The calling function receives true and continues its decision.','threshold')
+ end(k+'F',l,'Return false','The test fails','threshold','The reading does not pass this comparison.','Because exactly 400 is neither black nor white, failing one color test does not prove the opposite color.','threshold')
+}
+const plum='#6945df',ink='#27324c',mint='#008773',muted='#596484'
+const textAt=(x,y,t,size=17,c=ink,w=650)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+w+'" fill="'+c+'">'+esc(t)+'</text>'
+const path=(d,c=ink,w=17,extra='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>'
+const rr=(x,y,w,h,c,r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>'
+const robot=(x,y,angle=0,scale=.72,bits='00100')=>'<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+scale+')">'+bot(0,-63,bits)+'</g>'
+const tipArrow=(x,y,rot=0,c=plum)=>'<path d="M-9 -9L0 0L-9 9" transform="translate('+x+' '+y+') rotate('+rot+')" stroke="'+c+'" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+const arrow=(x,y,x2,c=plum)=>path('M'+x+' '+y+'H'+x2,c,4)+tipArrow(x2,y,0,c)
+const svgFig=(s,h,title)=>uniqueSVG('<svg role="img" class="fig" aria-label="'+esc(title)+'" viewBox="0 0 660 '+h+'">'+defs+s+'</svg>')
+function cells(str,hot=-1,count=1){
+ return '<div class="cells">'+[...str].map((c,i)=>'<b class="'+(i>=hot&&i<hot+count&&hot>=0?'focusCell':'')+'">'+esc(c)+'</b>').join('')+'</div>'
+}
+function rules(){
+ const groups=[['LBL','LBS','LBR'],['SBL','SBS','RBL'],['SBR','RBS','RBR']]
+ // Use the workshop spelling for straight in the table and the stored spelling in the worked example.
+ return '<div class="key"><b>L</b> Left <b>B</b> Back <b>R</b> Right <b>S</b> Straight</div><div class="ruleGrid">'+groups.map(g=>'<table class="ruleTable"><thead><tr><th>Last three</th><th>Keep</th></tr></thead><tbody>'+g.map(x=>'<tr><th scope="row">'+x+'</th><td>'+reduction[x.replaceAll('S','F')].replace('F','S')+'</td></tr>').join('')+'</tbody></table>').join('')+'</div><div class="alias">Workshop <b>S</b> = straight &nbsp; · &nbsp; Arduino <b>F</b> = forward</div>'
+}
+function detour(){return svgFig(
+ path('M205 154V21 M57 87H205 M500 154V21 M352 87H500',ink,23)+
+ path('M200 153V93H59V81H210V24','#ba9cff',5)+tipArrow(126,93,180,'#ba9cff')+tipArrow(164,81,0,'#ba9cff')+tipArrow(210,23,-90,'#ba9cff')+
+ textAt(52,61,'B',16,plum)+textAt(172,120,'L',16,plum)+textAt(175,66,'L',16,plum)+
+ arrow(275,85,326)+path('M500 154V23','#3de2bc',6)+tipArrow(500,23,-90,'#3de2bc')+
+ textAt(535,86,'S',18,mint)+textAt(145,180,'L → B → L',18,plum)+textAt(468,180,'Straight · store F',18,mint),195,'Start at the bottom. Left, back and left arrive at the same exit as going straight.')}
+function overview(){return svgFig(
+ rr(10,10,204,236,'#edeaff',15)+rr(226,10,208,236,'#f1effe',15)+rr(446,10,204,236,'#e0f6f2',15)+
+ textAt(112,43,'1   Explore',19,plum)+textAt(330,43,'2   Simplify',19,plum)+textAt(548,43,'3   Replay',19,mint)+
+ path('M122 192V71H184 M42 118H122 M558 192V71H620 M478 118H558',ink,17)+
+ path('M122 192V118H47','#b89dff',6)+robot(79,118,-90,.48,'00100')+
+ path('M558 192V71H620','#3be8c0',6)+robot(558,132,0,.48)+
+ textAt(112,224,'Find the turns',16)+textAt(548,224,'Skip the detour',16)+
+ [0,1,2].map(i=>rr(259+i*50,70,42,44,'#fff')+textAt(280+i*50,99,'LBL'[i],22,plum)).join('')+
+ path('M330 127V146',plum,3)+tipArrow(330,146,90)+rr(309,158,42,40,plum)+textAt(330,185,'F',22,'white')+textAt(330,224,'One move instead',16),256,'Explore a branch, reduce LBL to F and take the straight path on replay.')}
+function sensor(d){
+ const bits={L:'11100',R:'00111',X:'11111',B:'00000',F:'00100'}[d]
+ return svgFig(path('M160 232V'+(d=='B'?105:18))+
+ (d=='L'?path('M160 78H35'):d=='R'?path('M160 78H285'):d=='X'?rr(79,46,162,66,ink,4):'')+
+ robot(160,141,0,1,bits)+
+ path('M225 78H300V102H336','#8171bc',2,'stroke-dasharray="5 5"')+
+ textAt(475,46,'Front sensor row',18)+[...bits].map((v,i)=>rr(336+i*58,65,52,89,v=='1'?'#dfd6ff':'white',9)+textAt(362+i*58,88,'S'+i,16)+
+ '<circle cx="'+(362+i*58)+'" cy="111" r="10" stroke="#818ba4" fill="'+(v=='1'?ink:'white')+'"/>'+textAt(362+i*58,143,v=='1'?'Black':'White',13)).join('')+
+ textAt(477,189,'Robot’s left  →  Robot’s right',16,muted),220,'Example sensor pattern '+bits+', where one means black')}
+function turn(d){
+ let v=d=='L'?-1:1
+ return svgFig(path('M154 217V'+(d=='B'?100:d=='F'?12:62)+(d=='L'?'H30':d=='R'?'H280':''),ink,20)+robot(154,137,0,.88,d=='L'?'11100':d=='R'?'00111':d=='B'?'00000':'00100')+
+ (d=='B'?path('M93 102C43 8 257 8 225 112',plum,5)+tipArrow(225,112,106):d=='F'?path('M154 69V17','#49edc5',5)+tipArrow(154,17,-90,'#49edc5'):path('M154 79V62H'+(154+v*108),'#ba9aff',5)+tipArrow(154+v*108,62,v==1?0:180,'#ba9aff'))+
+ textAt(461,48,d=='F'?'Drive forward':'During the pivot',20)+[0,1].map(i=>{
+ let rev=d!='F'&&(d=='R'?i==1:i==0)
+ return rr(332+i*137,67,125,109,'white')+textAt(395+i*137,93,i?'Right wheel':'Left wheel',16)+textAt(395+i*137,130,rev?'↓':'↑',33,rev?plum:mint)+textAt(395+i*137,161,rev?'Reverse':'Forward',15,rev?plum:mint)}).join(''),212,'Wheel directions for '+d)}
+function labels(items){
+ return '<div class="sequence">'+items.map(([title,val],i)=>'<div><span>'+esc(title)+'</span><b>'+esc(val)+'</b></div>').join('')+'</div>'
+}
+function rowRoute(t,str,p=-1,n=1){return '<div class="route"><span>'+t+'</span>'+cells(str,p,n)+'</div>'}
+function matrix(headers,rows){return '<div class="numwrap"><table class="numbers"><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+function figure(s){
+ const [fig,d]=s.fig.split(':')
+ switch(fig){
+ case 'overview':return overview()
+ case 'sensor':return sensor(d)
+ case 'turn':return turn(d)
+ case 'rules':return rules()+detour()
+ case 'life':return labels([['Once','setup()'],['After replay','loop()'],['Repeat','loop() ↻']])
+ case 'cycle':return labels([['1 · Look','Side pairs'],['2 · Decide','Move if needed'],['3 · Steer','pid() ↻']])
+ case 'switch':return labels([['LOW','Keep checking ↻'],['HIGH','Wait 500 ms'],['Then',s.key=='pause'?'runMazePATH()':'Continue']])
+ case 'wait':return labels([['Start','HIGH'],['Delay','500 ms'],['Continue',s.key=='wait'?'scanMaze()':'runMazePATH()']])
+ case 'pins':return matrix(['Connection','Power / input','Direction pins'],[['Left motor','D5','D2 · D3'],['Right motor','D6','D4 · D7'],['Switch','D11','—'],['Sensors','A0 to A4','—']])
+ case 'gains':return labels([['Base power','100'],['Kp · distance','0.15'],['Kd · change','0.4']])
+ case 'save':return rowRoute('Before','LB···')+rowRoute('Store '+d,'LB'+d+'··',2)+'<small>Slots start at 0. This example writes to slot 2.</small>'
+ case 'capacity':return labels([['First slot','0'],['Last slot','99'],['100 used','Ignore next letter']])
+ case 'wide':case 'ahead':case 'confirm':case 'confirmR':{
+  let wide=fig=='wide',ahead=fig=='ahead',first=wide?'11111':fig=='confirm'?'11100':'00111'
+  let chips=(x,y,str)=>[...str].map((v,i)=>'<circle cx="'+(x+36*i)+'" cy="'+y+'" r="13" stroke="#949aba" stroke-width="1.6" fill="'+(v==1?ink:'white')+'"/>'+textAt(x+36*i,y+5,i,13,v==1?'white':muted)).join('')
+  return svgFig(textAt(116,56,'First look')+chips(44,98,first)+arrow(225,98,302)+textAt(264,76,wide||ahead?'200 ms':'5 ms',15,plum)+textAt(484,28,'Two possible readings')+chips(343,70,wide?first:ahead?'00100':first)+chips(343,128,wide?'00100':ahead?'00000':'00100')+textAt(571,75,wide?'Finish':ahead?'Straight':'Confirmed',16,mint)+textAt(571,133,wide?'Crossing':ahead?'Right turn':'Flicker',16,plum)+textAt(330,177,'Filled = black     ·     Empty = white     ·     0 to 4 = sensor number',15,muted),198,'Compare the opening with two possible later readings')
+ }
+ case 'finish':return labels([['Check mark','200 ms'],['Drive forward','600 ms'],['Zero power','1,000 ms']])
+ case 'finishReplay':return labels([['List used','Next junction'],['Advance','200 ms'],['Zero power','1,000 ms']])
+ case 'memory':return rowRoute('Original','LBLFRR',0)+rowRoute('Working','······')
+ case 'copy':return rowRoute('Original','LBLFRR',2)+rowRoute('Working','LBL···',2)
+ case 'window':return rowRoute('Look at the end','FLBL',1,3)+(s.key=='shrink'?rowRoute('After removal','F···'):'<small>The highlighted letters form the group to check.</small>')
+ case 'replace':return rowRoute('Original','LBLFRR',0,3)+rowRoute('Shorter','FFRR',0)+detour()
+ case 'skip':return rowRoute('Last three','FFR',0,3)+rowRoute('No rule','FFR')
+ case 'replay':return rowRoute('Original','LBLFRR',0,3)+rowRoute('Replay','FFRR',0)+detour()
+ case 'used':return rowRoute('Slots 0 to 3','FFRR')+rowRoute('Index 4','FFRR×',4)+'<small>The × marks a position outside the saved letters.</small>'
+ case 'take':return rowRoute('Read index 2','FFRR',2)+rowRoute('Next index 3','FFRR',3)+'<small>Current instruction stays R.</small>'
+ case 'dispatch':return matrix(['Letter','Function','First movement'],[['L','LL()','Approach 400 ms'],['F','FF()','Forward 400 ms'],['R','RR()','Approach 400 ms'],['B','Uturn()','Forward 800 ms']])
+ case 'weights':return matrix(['Sensor','S0','S1','S2','S3','S4'],[['Position',0,1000,2000,3000,4000],['Score',0,0,600,400,0]])+'<div class="sum"> (600 × 2,000 + 400 × 3,000) ÷ 1,000 = <b>2,400</b></div>'
+ case 'line':return svgFig(path('M182 218V10',ink,19)+robot(160,140,0,.97,'00010')+textAt(448,46,'Line to the right',20)+textAt(448,85,'2,400 − 2,000 = +400',20,plum)+textAt(448,121,'Steer toward the line',17)+path('M396 176V155H502',plum,5)+tipArrow(502,155),210,'A positive error means the tape is to the right')
+ case 'pd':return labels([['Error','2,400 − 2,000'],['P','0.15 × 400 = 60'],['D','0.4 × 100 = 40']])+'<div class="sum">Previous error 300 &nbsp; · &nbsp; Change +100 &nbsp; · &nbsp; Correction <b>+100</b></div>'
+ case 'power':return matrix(['Wheel','Base','Change','Request','Limited'],[['Left',100,'+100',200,100],['Right',100,'−100',0,0]])
+ case 'scale':return matrix(['Surface','Dark','Between','Light'],[['Raw',300,450,600],['Score',1000,500,0]])
+ case 'lost':return matrix(['Last position','Visible?','Return','Remember'],[[1999,'No',0,1999],[2000,'No',4000,2000]])
+ case 'sample':return matrix(['Round','S0','S1','S2','S3','S4'],[[1,600,550,390,575,600],[2,600,550,400,575,600],[3,600,550,410,575,600],[4,600,550,400,575,600],['Average',600,550,400,575,600]])
+ case 'threshold':return matrix(['Raw','b()','w()','Surface'],[[399,'True','False','Black'],[400,'False','False','Neither'],[401,'False','True','White']])
+ case 'timed':return labels([['0 ms','Start timer'],['Below 300 ms','Repeat pid()'],['300 ms or more','Zero power']])
+ case 'debug':case 'debugLine':return '<small>Example serial output</small><pre>'+(fig=='debug'?'600,\t550,\t300,\t550,\t600,\t\n600,\t552,\t302,\t548,\t600,\t':'0\t0\t0\t0\t0\t2000\n0\t0\t1000\t0\t0\t2400')+'</pre>'
+ case 'motor':return matrix(['Power','Direction A','Direction B','PWM'],[['+50','HIGH','LOW',127],['−50','LOW','HIGH',127],['0 · left','HIGH','HIGH',255],['0 · right','HIGH','HIGH',0]])
+ case 'stop':return labels([['Left request','0'],['Right request','0'],['Result','Stop']])
+ case 'move':return labels([['Send','Left + right'],['Wait','200 ms'],['Afterward','Same command']])
+ default:throw Error('Missing illustration '+fig)
+ }
+}
+let sel,openFn='',historySteps=[],stack=[]
+const nav=document.querySelector('nav'),flow=$('flow'),code=$('source')
+icons.book='M12 6Q7 2 2 5V20Q7 17 12 20Q17 17 22 20V5Q17 2 12 6V20'
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
+const btn=(k,label,cls='')=>'<button class="'+cls+'" data-step="'+k+'">'+label+'</button>'
+nav.innerHTML=chapters.map((title,i)=>'<button onclick="chapter('+i+')">'+icon(['flow','map','route','reset','test','chip','focus'][i])+title+'</button>').join('')
+const list=groups.flat().flatMap(name=>funcs[name].steps)
+const range=s=>(s.a===s.b?'Line '+s.a:'Lines '+s.a+'–'+s.b)
+const lineRef=s=>files[s.f]+' · '+range(s)
+const num=i=>String(i+1).padStart(2,'0')
+const idx=s=>funcs[s.fn].steps.indexOf(s)
+const byName=name=>funcs[name].steps[0]
+const shortNames={checkSW:'Check again',pause:'Check again',dead:'All white?',isLeft:'Check left',isRight:'Check right',crossLeft:'Crossing',pid:'Steer',rightTurn:'Turn right',cycle:'New pass',finish:'Shorten route',returnAdd:'Return',returnShort:'Return',nextInput:'Next letter',skip:'Keep letters',more:'More letters?',again:'Steer',take:'Read letter',runCycle:'New pass',mean:'Use average',timeStop:'Stop',timeLeft:'Time left?',blackF:'Return false',whiteF:'Return false'}
+function targetName(k){return shortNames[k]||all[k].label.split('|')[0]}
+function draw(name){
+ const steps=funcs[name].steps,split=steps.some(s=>s.yes||s.jump),cx=split?156:240
+ let svg='',y=20
+ const line=(x1,y1,x2,y2)=>path('M'+x1+' '+y1+'L'+x2+' '+y2,'#7f8aa6',2.1)+
+  (x1===x2?'<path d="M'+x2+' '+y2+'l-5 -8h10Z" fill="#7f8aa6"/>':'<path d="M'+x2+' '+y2+'l-8 -5v10Z" fill="#7f8aa6"/>')
+ function linkGroup(k,label,html,cls){return '<g role="button" tabindex="0" data-step="'+k+'" class="'+cls+'" aria-label="'+esc(label)+'">'+html+'</g>'}
+ function drawText(x,y,t,sz,color=ink){
+  const rows=t.split('|');return rows.map((v,i)=>textAt(x,y+5+(i-(rows.length-1)/2)*20,v,Math.min(sz,395/(Math.max(1,v.length))*1.08),color)).join('')
+ }
+ for(let i=0;i<steps.length;i++){
+  const s=steps[i],q=!!s.yes,terminal=['start','end'].includes(s.kind),height=q?106:s.label.includes('|')?62:49,mid=y+height/2
+  const normal=steps[i+1]?.key,yesNext=q&&s.yes===normal
+  let side=q?(yesNext?s.no:s.yes):s.jump
+  let toNext=!s.jump&&s.kind!='end'&&normal
+  if(q&&!yesNext&&s.no!=normal)throw Error('Unconnected question '+s.key)
+  const width=q?274:terminal?265:251
+  let shape=q?'<path class="shape" d="M'+cx+' '+y+'l137 53 -137 53 -137 -53Z"/>':'<rect class="shape" x="'+(cx-width/2)+'" y="'+y+'" rx="'+(terminal?height/2:9)+'" width="'+width+'" height="'+height+'"/>'
+  const chipX=q?cx-126:cx-width/2+4,chipY=q?y+3:mid-13
+  svg+=linkGroup(s.key,'Step '+(i+1)+'. '+s.label.replaceAll('|',' '),shape+
+   rr(chipX,chipY,30,25,'#ffffffcc',9)+textAt(chipX+15,chipY+17,num(i),13,muted)+
+   drawText(cx+(q?0:11),mid,s.label,q?16:(s.key=='short'||s.key=='finish'?15:17)), 'block '+s.kind+(s==sel?' selected':''))
+  if(side){
+   const tx=idx(all[side]),caption=targetName(side)
+   const action=q?(yesNext?'No':'Yes'):'Go'
+   svg+=line(cx+width/2,mid,339,mid)+textAt(314,mid-8,action,14,action=='No'?'#a44b29':plum)
+   let words=caption.length>16?caption.replace(/ (?!.* )/,'|'):caption
+   let tall=words.includes('|')
+   svg+=linkGroup(side,'Go to step '+(tx+1)+'. '+caption,'<rect class="goto" x="340" y="'+(mid-(tall?37:27))+'" width="136" height="'+(tall?74:54)+'" rx="10"/>'+
+   textAt(408,mid-(tall?16:5),(tx<=i?'↶ ':'→ ')+'Step '+num(tx),14,plum)+drawText(408,mid+10,words,Math.min(14,220/Math.max(...words.split('|').map(v=>v.length))),ink),'side')
+  }
+  y+=height
+  if(toNext){const gap=q?40:29;svg+=line(cx,y,cx,y+gap-2)
+    if(q)svg+=textAt(cx+25,y+23,yesNext?'Yes':'No',14,yesNext?mint:'#a44b29')
+    y+=gap
+  }else if(normal){
+    const from=steps.filter(t=>[t.jump,t.no,t.yes].includes(normal)).map(t=>num(idx(t)))
+    svg+=path('M20 '+(y+27)+'H470','#d9deee',1.3,'stroke-dasharray="4 5"')+rr(cx-78,y+14,156,25,'#f3f5fb')+textAt(cx,y+31,'From step '+from.join(' / '),14,muted);y+=54
+  }
+ }
+ return '<svg class="chart" aria-label="'+name+' flowchart" viewBox="0 0 490 '+(y+18)+'">'+svg+'</svg>'
+}
+function center(){
+ const el=flow.querySelector('.selected');if(!el)return
+ const a=el.getBoundingClientRect(),r=flow.getBoundingClientRect()
+ if(a.top<r.top+6||a.bottom>r.bottom-10)flow.scrollTop+=a.top-r.top-r.height*.31
+}
+function choose(k,remember=true){
+ let s=all[k];if(!s)return
+ if(remember&&sel&&sel!=s){historySteps.push(sel.key);if(historySteps.length>150)historySteps.shift()}
+ if($('reading').open)$('reading').close()
+ sel=s
+ if(s.fn!=openFn){
+  openFn=s.fn;flow.innerHTML=draw(openFn);flow.scrollTop=0
+  $('function').innerHTML=groups[s.ch].map(x=>'<option>'+x+'</option>').join('')
+  $('function').value=s.fn
+  $('function').disabled=groups[s.ch].length==1
+  Array.from(nav.children).forEach((b,j)=>{b.classList.toggle('active',j==s.ch);b.setAttribute('aria-pressed',j==s.ch)})
+  const el=nav.children[s.ch];if(el.offsetLeft<nav.scrollLeft||el.offsetLeft+el.offsetWidth>nav.scrollLeft+nav.clientWidth)nav.scrollLeft=Math.max(0,el.offsetLeft-12)
+ }
+ flow.querySelectorAll('.block').forEach(g=>{g.classList.toggle('selected',g.dataset.step==k);g.setAttribute('aria-current',g.dataset.step==k?'step':'false')})
+ center()
+ $('codeHint').textContent='Choose a line to see its explanation';renderLesson();source();$('lesson').scrollTop=0
+ const i=list.indexOf(s),next=list[i+1]
+ $('back').disabled=!historySteps.length&&!i
+ $('backTo').hidden=!stack.length
+ $('next').textContent=next?(next.ch!=s.ch?'Next chapter →':next.fn!=s.fn?'Next function →':'Next block →'):'Overview ↑'
+ $('next').onclick=()=>{stack=[];choose(next?next.key:'start');if(innerWidth<=760)$(next&&next.fn==s.fn?'guide':'chart').scrollIntoView()}
+ $('backTo').onclick=()=>{let dest=stack.pop();if(dest)choose(dest)}
+ $('back').onclick=()=>{stack=[];choose(historySteps.pop()||list[i-1]?.key,false);if(innerWidth<=760)$('guide').scrollIntoView()}
+}
+function renderLesson(){
+ const s=sel,f=funcs[s.fn],i=idx(s)
+ $('step').textContent='Step '+(i+1)+' of '+f.steps.length
+ const old=lessons[s.old],note=unlocked(s.f)&&old?old[3]:''
+ let following=''
+ if(s.yes)following='<div class="branches">'+[s.yes,s.no].map((k,i)=>btn(k,'<b>'+(i?'No':'Yes')+'</b><span>'+esc(all[k].title)+'</span><strong>→ '+num(idx(all[k]))+'</strong>')).join('')+'</div>'
+ else if(s.jump)following='<div class="links">'+btn(s.jump,s.caption+' → Step '+num(idx(all[s.jump])))+'</div>'
+ if(s.call)following+='<div class="links"><button class="call" onclick="visit()">'+icon('flow')+'See '+s.call+' flowchart →</button></div>'
+ const excerpt=unlocked(s.f)?sources[files[s.f]].split(/\r?\n/).slice(s.a-1,s.b):[]
+ let title=s.title
+ const extra=(s.key=='scanStart'||s.key=='scan')?'<div class="links">'+btn('save','AddPATH() →')+btn('short','Cal_LSRB_ALGORITHM() →')+btn('runStart','runMazePATH() →')+'</div>':''
+ $('lesson').innerHTML='<article><div class="crumb"><code>'+s.fn+'</code><button class="plain" onclick="focusSource()">'+lineRef(s)+'</button></div><h1>'+esc(title)+'</h1><p class="lead">'+esc(s.tip)+'</p>'+
+ '<div class="picture '+(s.fig=='rules'?'ruled':'')+'">'+figure(s)+'</div>'+
+ '<h3>'+icon('code')+'What the code means</h3><p>'+esc(s.body)+'</p>'+following+extra+
+ (excerpt.length?'<pre class="snippet">'+excerpt.map((l,j)=>'<span>'+String(j+s.a).padStart(2,' ' )+'  '+highlight(l)+'</span>').join('\n')+'</pre>'+(note?'<p>'+esc(note)+'</p>':''):'')+
+ (s.key=='start'?'<div class="links">'+btn('scanStart','Read scanMaze() →')+btn('short','See path reduction →')+'</div>':'')+
+ '</article>'
+}
+function visit(){stack.push(sel.key);choose(byName(sel.call).key)}
+function chapter(i){stack=[];choose(byName(groups[i][0]).key)}
+$('function').onchange=e=>{stack=[];choose(byName(e.target.value).key)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b)return
+ const k=b.dataset.step
+ if(all[k].fn!==sel.fn)stack.push(sel.key)
+ choose(k)
+ if(innerWidth<=760)$('guide').scrollIntoView({block:'start'})
+})
+document.addEventListener('keydown',e=>{if(e.target.matches('g[data-step]')&&['Enter',' '].includes(e.key)){e.preventDefault();choose(e.target.dataset.step)}})
+function toggleCode(open=code.hidden){
+ code.hidden=!open;document.body.classList.toggle('showCode',open);$('codeBtn').setAttribute('aria-expanded',open)
+ if(open){source();if(innerWidth<=1050)code.scrollIntoView({block:'start'})}else if(innerWidth<=1050)$('guide').scrollIntoView()
+ center()
+}
+function focusSource(){$('follow').checked=true;toggleCode(true);source(sel.f,sel.a)}
+function modal(title,html){$('readingTitle').textContent=title;$('readingBody').innerHTML=html
+ if(!$('reading').open)$('reading').showModal();$('readingBody').scrollTop=0}
+$('reading').onclose=()=>{if(!$('reading').open){$('readingBody').replaceChildren();$('readingTitle').textContent=''}}
+function expand(){modal('Flowchart · '+sel.fn,draw(sel.fn))}
+function help(){modal('How to read the flowchart','<p>Start at the green shape. Read down the arrows. At a yellow diamond, choose Yes or No. The numbered links on the right take you to another step in the same function.</p><p>Select any shape to see its picture and explanation. Next block reads the blocks in order, including alternatives. It does not run the robot.</p><p>Use the function menu to switch functions in a chapter. For Maze.ino, begin in Scan maze. AddPATH() is in its menu. The shortcut and replay functions have their own chapters.</p><p>Choose a line reference to open the protected source viewer. Only an authorized teacher can unlock the original code.</p>')}
+function lookup(){modal('Path reduction rules',rules()+detour()+'<p>Start at the bottom. Turning left into a dead end, turning back and then turning left takes you straight through the junction. Replace LBL with S on paper or F in the robot’s list.</p>'+btn('rules','See the flowchart →','primary'))}
+window.addEventListener('resize',center)
+choose('start')
+</script></html>
