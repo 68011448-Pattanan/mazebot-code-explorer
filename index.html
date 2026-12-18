@@ -1,99 +1,331 @@
 <!doctype html>
-<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MazeBot · Code Explorer</title>
+<html lang="en" data-theme="light"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MazeBot · Code Explorer</title>
+<script>(()=>{const q=new URLSearchParams(location.search),d=document.documentElement,get=k=>{try{return localStorage.getItem('mazebot-'+k)}catch{}}
+let t=q.get('theme')||get('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),l=q.get('lang')||get('lang')||'en'
+d.dataset.theme=t=='dark'?'dark':'light';d.lang=l=='th'?'th':'en'})()</script>
 <style>
-dialog{width:min(680px,96vw);max-height:92dvh;border:0;border-radius:16px;padding:0;color:inherit;box-shadow:0 15px 80px #0f193860}
-dialog::backdrop{background:#111c3c88;backdrop-filter:blur(3px)}
-.modalHead{padding:16px 22px;border-bottom:1px solid var(--line)}
+:root{--pad:clamp(14px,2vw,46px);color-scheme:light;
+--bg:#fbf6fd;--glow1:#ffe0ef;--glow2:#ecdcff;--glow3:#fff0dc;--star:#e9a8d0;--starOp:.55;
+--surface:#fffdff;--surface-2:#faf3fd;--surface-3:#f3e8fa;--header:#fffbffcc;--border:#eddff4;--border-2:#ddcbe9;
+--text:#2a1838;--text-2:#4b3a5c;--muted:#7a6889;--ink:#2c1c3c;
+--accent:#8a4fd0;--accent-text:#6a35ad;--accent-soft:#f3e7fc;--accent-soft-2:#ead8f9;--accent-line:#dcc6f2;--accent-line-2:#b48ae6;
+--grad:linear-gradient(120deg,#8a4fd0 0%,#c0559a 62%,#e5815e 100%);--glow:#a75fd640;--title:linear-gradient(100deg,#6a35ad,#c0559a 55%,#e0784f);
+--mint:#14876f;--rust:#b04f2a;--focus:#b98af0;--scroll:#d8c6e6;--chip:#ffffffd9;--edge:#9c88ae;
+--flow-bg:#fefbff;--dot:#eadcf2;--shape:#f4ecff;--shape-line:#a68ad3;--start:#e1f5ee;--start-line:#4aa98f;--ask:#fff0dc;--ask-line:#e09a55;--goto:#f8f0ff;--goto-line:#d2b8f0;--sel:#b0479a;--sel-glow:#d26fbd55;
+--hint-bg:#fff3e2;--hint-line:#e3a35b;--hint-text:#6b4318;
+--shadow:#4a1e6a12;--shadow-2:#2a0f4033;--backdrop:#2a123d70;
+--pic-bg:linear-gradient(160deg,#fdf8ff,#f6ecfc);--pic-line:#eadaf4;--pic-glow:none;
+--code-bg:#211431;--code-line:#3b2a52;--code-ctl:#2f1f45;--code-ctl-line:#4d3769;--code-input:#170d24;--code-text:#e8dcf4;--code-muted:#a895bc;--code-accent:#d7b4ff;--code-lit:#3d2a5c;--code-lit-line:#e7a6ff;--code-hover:#4a3270}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#110918;--glow1:#3b1a55;--glow2:#4c1c43;--glow3:#16204a;--star:#ffe8c4;--starOp:.9;
+--surface:#1b1027;--surface-2:#231631;--surface-3:#2e1d3f;--header:#140b1dcc;--border:#33224a;--border-2:#4a3463;
+--text:#f6ecfc;--text-2:#d8c8e6;--muted:#a793b8;--ink:#f1e5f9;
+--accent:#cf9dff;--accent-text:#e2c2ff;--accent-soft:#2f1d45;--accent-soft-2:#3e2659;--accent-line:#5a3d7e;--accent-line-2:#a77ee0;
+--grad:linear-gradient(120deg,#8a4fd0 0%,#c0559a 62%,#e5815e 100%);--glow:#c46bff55;--title:linear-gradient(100deg,#e2c2ff,#ff9fcf 55%,#ffc390);
+--mint:#6fe0c0;--rust:#ff9f7d;--focus:#d6b0ff;--scroll:#4a3463;--chip:#ffffff17;--edge:#8f7aa6;
+--flow-bg:#160d20;--dot:#2c1d3d;--shape:#2a1c43;--shape-line:#8c6cc4;--start:#123a33;--start-line:#4cc3a2;--ask:#3d2919;--ask-line:#e9a465;--goto:#24173a;--goto-line:#5f4589;--sel:#ff9fd6;--sel-glow:#ff8fd06e;
+--hint-bg:#3a2717;--hint-line:#e3a35b;--hint-text:#ffdcb4;
+--shadow:#00000059;--shadow-2:#000000a6;--backdrop:#07030ccc;
+--pic-bg:linear-gradient(160deg,#fbf4ff,#efe1fa);--pic-line:#8d67b8;--pic-glow:0 0 0 4px #c49af214,0 0 32px #c49af226;
+--code-bg:#0e0716;--code-line:#2c1d3d;--code-ctl:#22152f;--code-ctl-line:#45305e;--code-input:#08040d}
+/* Illustrations always use a light page so black tape on a white floor reads correctly. */
+.picture,.stage{--ink:#2c1c3c;--muted:#6f5f80;--text-2:#4b3a5c;--accent:#8a4fd0;--accent-text:#6a35ad;--accent-soft:#f3e7fc;--mint:#14876f;--rust:#b04f2a;--card:#fff;--fig-a:#efe3fb;--fig-b:#f5ecfd;--fig-mint:#dcf3ec;--trail:#b48af0;--trail2:#33d3ad;--track:#24162f;--border:#e6d6ef;--chip:#ffffffd9;color:var(--ink)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;isolation:isolate;color:var(--text);font:14px/1.5 "Segoe UI","Leelawadee UI","Noto Sans Thai","Sarabun",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 560px at 6% -8%,var(--glow1),transparent 70%),radial-gradient(900px 520px at 100% -4%,var(--glow2),transparent 70%),radial-gradient(900px 700px at 60% 120%,var(--glow3),transparent 70%),var(--bg);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:var(--starOp);background-image:radial-gradient(1.6px 1.6px at 8% 22%,var(--star),transparent 70%),radial-gradient(1.2px 1.2px at 19% 71%,var(--star),transparent 70%),radial-gradient(2px 2px at 31% 12%,var(--star),transparent 70%),radial-gradient(1.2px 1.2px at 44% 88%,var(--star),transparent 70%),radial-gradient(1.7px 1.7px at 57% 6%,var(--star),transparent 70%),radial-gradient(1.3px 1.3px at 66% 52%,var(--star),transparent 70%),radial-gradient(2px 2px at 78% 27%,var(--star),transparent 70%),radial-gradient(1.2px 1.2px at 88% 79%,var(--star),transparent 70%),radial-gradient(1.6px 1.6px at 95% 9%,var(--star),transparent 70%),radial-gradient(1.2px 1.2px at 3% 93%,var(--star),transparent 70%);animation:twinkle 7s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:calc(var(--starOp)*.45)}to{opacity:var(--starOp)}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
+:lang(th) :is(h1,h2,h3,header strong,p,button){letter-spacing:0!important}:lang(th) p{line-height:1.7}
+dialog{width:min(680px,96vw);max-height:92dvh;border:1px solid var(--border);border-radius:18px;padding:0;color:var(--text);background:var(--surface);box-shadow:0 20px 80px var(--shadow-2)}
+dialog::backdrop{background:var(--backdrop);backdrop-filter:blur(4px)}
+.modalHead{padding:16px 22px;border-bottom:1px solid var(--border)}
 #readingBody{max-height:calc(90dvh - 85px);overflow:auto;padding:20px 25px}
 #readingBody .graph{display:block;width:100%;height:auto;max-width:520px;margin:auto}
-#readingBody pre{background:#171e31;color:white;padding:18px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#readingBody pre{background:var(--code-bg);color:var(--code-text);padding:18px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#readingBody p{color:var(--text-2)}
 @media(min-width:1051px){main{grid-template-columns:31fr 35fr 34fr}}
 @media(max-width:680px){#lesson.live,#lesson{max-height:680px}h2{padding:0 12px}.mini{padding:6px}.modalHead strong{font-size:18px}}
 #source [hidden]{display:none}#source .row{flex-wrap:wrap}#file{max-width:100%}
 #code.locked{display:grid;place-items:center;white-space:normal;padding:18px}
-.gate{font:14px/1.6 'Segoe UI',sans-serif;max-width:295px;text-align:center;color:#bec9e4}
-.gate h3{color:white;font-size:20px;margin:10px 0}.gate svg{width:36px;height:36px;color:#b5a6ff}
-.gate input{margin:18px 0 10px;background:#101728;border:1px solid #516081;border-radius:8px;padding:12px;color:white}
-#source .gate button{width:100%;background:#7057ea;color:white;padding:11px}
-.gate [role=alert]{color:#ffb8b8;min-height:25px}
-#code .line{cursor:pointer;min-height:1.75em}#code .line:hover,#code .line:focus-visible,.line.picked{background:#484478;outline:none}
+.gate{font:14px/1.6 "Segoe UI","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif;max-width:295px;text-align:center;color:var(--code-muted)}
+.gate h3{color:#fff;font-size:20px;margin:10px 0}.gate svg{width:36px;height:36px;color:var(--code-accent);filter:drop-shadow(0 0 8px #d7b4ff88)}
+.gate input{margin:18px 0 10px;background:var(--code-input);border:1px solid var(--code-ctl-line);border-radius:8px;padding:12px;color:#fff}
+#source .gate button{width:100%;background:var(--grad);color:#fff;padding:11px;border:0;box-shadow:0 3px 14px #c0559a55}
+.gate [role=alert]{color:#ffb8cf;min-height:25px}
+#code .line{cursor:pointer;min-height:1.75em}#code .line:hover,#code .line:focus-visible,.line.picked{background:var(--code-hover);outline:none}
 #code .picked:before{color:#fff;font-weight:bold}
 #relock{margin-left:auto}#source h2{gap:6px}#focusLine:not(:first-child){margin-left:auto}
-.hint{padding:12px 14px;background:#fff5d7;border-left:3px solid #da9f31;border-radius:6px;margin:10px 0;color:#584316;font-size:14px;line-height:1.5}
-*{box-sizing:border-box}body{margin:0;background:#f4f5fb;color:#1d2441;font:14px/1.48 "Segoe UI",Arial,sans-serif;--p:#6444e6;--line:#e3e5f0;--soft:#f1eeff;--muted:#5c6682;--pad:clamp(14px,2vw,46px)}
-[hidden]{display:none!important}input,select,button{font:inherit;color:inherit;min-width:0;max-width:100%;accent-color:var(--p)}input:not([type=range],[type=checkbox]),select,button{border:1px solid #d9ddec;border-radius:9px;background:white;padding:8px 12px}button,select,summary{cursor:pointer;font-size:13px;font-weight:600}button,header,.row,nav,h2,.seg,#tabs{display:flex;align-items:center;gap:9px}button{justify-content:center;min-height:37px;white-space:nowrap}button:hover,select:hover{border-color:#9682f8;color:#4e36c2}button:disabled{opacity:.45;cursor:default}button.primary,.primary:hover{background:var(--p);color:white;border-color:var(--p);box-shadow:0 2px 5px #523fbc24}button.plain{border:0;background:none;color:#543ac6}button.plain:hover{background:var(--soft)}:focus-visible{outline:3px solid #977eff;outline-offset:1px}svg{width:18px;height:18px;flex:none;display:block}small{font-size:12px;color:var(--muted)}.push{margin-left:auto}header{height:68px;background:#fff;padding:0 var(--pad);border-bottom:1px solid var(--line);gap:12px}header strong{font-size:23px;letter-spacing:-1px}.logo{padding:8px;background:linear-gradient(135deg,#9069ff,#5130d1);border-radius:12px;color:white;box-shadow:0 3px 7px #543ca12b}.logo svg{width:25px;height:25px}.sub{color:var(--muted);border-left:1px solid #d7d9e7;padding-left:14px;font-size:15px}.seg{background:#eff0f8;border-radius:10px;padding:4px;gap:2px}.seg button{background:none;border:none;min-height:31px;padding:5px 13px;color:var(--muted)}.seg button.active{color:#5132c7;background:white;box-shadow:0 1px 5px #28226020;border-radius:7px}
-nav{overflow:auto;padding:0 var(--pad);height:66px;gap:5px;scrollbar-width:thin}nav button,#tabs button{color:#525e79;border:0;background:none;padding:10px clamp(8px,1vw,20px);font-size:14px}nav button.active,#tabs .active,button.active{color:#5236c5;background:#e7e2ff;border-color:#d2c9ff}nav button.active:first-child{background:var(--p);color:#fff}nav button:hover{background:#edeafb}nav button:nth-child(2){margin-left:7px}#tabs{display:none}
-main{display:grid;padding:0 var(--pad) 20px;gap:16px;height:calc(100dvh - 134px);min-height:560px}
-section{border:1px solid #dfe2ee;background:white;min-width:0;min-height:0;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 3px 8px #18245105}
-h2{margin:0;padding:0 17px;min-height:57px;border-bottom:1px solid var(--line);font-size:16px;letter-spacing:-.32px}h2 svg{color:var(--p)}h2 .fold{padding:5px;background:none;border:none;min-height:32px}h2 .fold svg{color:#717c97}section.collapsed>:not(h2){display:none}section.collapsed h2{height:100%;padding:14px 0;writing-mode:vertical-rl;cursor:pointer;border:none;gap:14px;letter-spacing:0;font-size:14px}section.collapsed h2 button:not(.fold){display:none}.collapsed .fold{order:-1;transform:rotate(180deg)}
-.scroll{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#c6cbe0 transparent}
-#flow{background:radial-gradient(#dfe2f2 .9px,transparent 1px) center/16px 16px #fdfdff;padding:12px 4px;cursor:grab;display:block}#flow .graph{display:block;height:auto;max-width:none;margin:auto}.graph .box{cursor:pointer}.graph .question text{font-size:14px}.graph .edge{font-size:12px;paint-order:stroke;stroke:white;stroke-width:4px}.graph .sel text{fill:#4c2bc1}.graph .litEdge{stroke:var(--p);stroke-width:3.5}.tools{border-top:1px solid var(--line);padding:9px 14px;gap:5px}.tools button{min-height:32px;padding:5px 11px}
-#source{background:#192037;border-color:#192037;color:white}#source h2{border-color:#373e55}#source h2 svg,#range{color:#c2b3ff}#source select,#source button{background:#262e47;border-color:#414964;color:white;padding:6px}#source .row{padding:12px 14px;color:#d5dbef;font-size:12px}#code{font:13px/1.75 Consolas,monospace;scrollbar-color:#45506a transparent;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;padding-bottom:50px}.line{display:flex;border-left:3px solid transparent;padding-right:9px}.line:before{content:attr(data-n);flex:none;width:32px;padding-right:14px;text-align:right;color:#97a2bc;user-select:none}.lit{background:#373563;border-color:#af9aff}.kw{color:#deaaff}.fn{color:#80d9ff}.num{color:#ffbe87}.str{color:#8de3bf}.comment{color:#acb8cf}
-main{grid-template-columns:minmax(370px,2fr) minmax(485px,3fr);max-width:1760px;margin:auto}
+.hint{padding:12px 14px;background:var(--hint-bg);border-left:3px solid var(--hint-line);border-radius:6px;margin:10px 0;color:var(--hint-text);font-size:14px;line-height:1.5}
+[hidden]{display:none!important}input,select,button{font:inherit;color:inherit;min-width:0;max-width:100%;accent-color:var(--accent)}input:not([type=range],[type=checkbox]),select,button{border:1px solid var(--border-2);border-radius:10px;background:var(--surface);padding:8px 12px}button,select,summary{cursor:pointer;font-size:13px;font-weight:600}button,header,.row,nav,h2,.seg,#tabs{display:flex;align-items:center;gap:9px}button{justify-content:center;min-height:37px;white-space:nowrap;transition:background .2s,border-color .2s,box-shadow .2s}button:hover,select:hover{border-color:var(--accent-line-2);color:var(--accent-text)}button:disabled{opacity:.45;cursor:default}button.primary,.primary:hover{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 3px 12px var(--glow)}button.primary:hover{box-shadow:0 4px 20px var(--glow)}button.plain{border:0;background:none;color:var(--accent-text)}button.plain:hover{background:var(--accent-soft)}:focus-visible{outline:3px solid var(--focus);outline-offset:1px}svg{width:18px;height:18px;flex:none;display:block}small{font-size:12px;color:var(--muted)}.push{margin-left:auto}
+header{height:68px;background:var(--header);backdrop-filter:blur(12px);padding:0 var(--pad);border-bottom:1px solid var(--border);gap:12px;position:relative;z-index:2}
+header strong{font-size:23px;letter-spacing:-1px;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;padding-right:12px}
+header strong:after{content:"✦";position:absolute;right:-2px;top:-3px;font-size:11px;color:#f0a35e;-webkit-text-fill-color:#f0a35e;animation:twinkle 2.6s ease-in-out infinite alternate}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:15px;background:radial-gradient(circle at 50% 42%,#fff4fb,#f3defa 55%,#e6cdf5);box-shadow:0 0 0 1px #e2c8f2,0 4px 14px var(--glow)}
+:root[data-theme=dark] .logo{background:radial-gradient(circle at 50% 42%,#4a2d68,#2a1840 70%);box-shadow:0 0 0 1px #6a4a92,0 0 18px #c46bff55}
+.logo svg{width:38px;height:38px}
+.sub{color:var(--muted);border-left:1px solid var(--border-2);padding-left:14px;font-size:15px}
+.seg{background:var(--surface-3);border-radius:10px;padding:4px;gap:2px}.seg button{background:none;border:none;min-height:31px;padding:5px 13px;color:var(--muted)}.seg button.active{color:var(--accent-text);background:var(--surface);box-shadow:0 1px 5px var(--shadow);border-radius:7px}
+#langBtn{gap:6px;padding:8px 11px}#langBtn svg{width:16px;height:16px;color:var(--accent)}
+#themeBtn{padding:8px;width:39px}#themeBtn svg{color:var(--accent)}
+nav{overflow:auto;padding:0 var(--pad);height:66px;gap:9px;scrollbar-width:thin}nav button,#tabs button{color:var(--text-2);border:0;background:none;padding:10px clamp(9px,1.3vw,25px);font-size:14px;flex:none}nav button svg{color:var(--accent)}nav button.active,#tabs .active,button.active{color:var(--accent-text);background:var(--accent-soft-2);border-color:var(--accent-line)}nav button:hover{background:var(--surface-3)}nav button.active,nav button.active:first-child{background:var(--grad);color:#fff;box-shadow:0 3px 14px var(--glow)}nav button.active svg{color:#fff}#tabs{display:none}
+main{display:grid;padding:0 var(--pad) 20px;gap:16px;height:calc(100dvh - 134px);min-height:560px;grid-template-columns:minmax(370px,2fr) minmax(485px,3fr);max-width:1760px;margin:auto}
 .showCode main{grid-template-columns:1.04fr 1.35fr 1fr}
-header{gap:11px}nav{gap:9px}nav button{flex:none}nav button.active,nav button.active:first-child{background:#6444e6;color:white}nav button:nth-child(2){margin:0}nav button{padding:10px clamp(9px,1.3vw,25px)}
-#lookup{background:#f4efff;color:#5231bd;border-color:#e4ddff}#codeBtn[aria-expanded=true]{background:#202940;color:white}
-#chart h2{border-bottom:0}h2{font-size:17px;padding:0 20px;min-height:54px}#expand{padding:5px}
-.selector{padding:0 18px 14px;border-bottom:1px solid var(--line)}#function{color:#48398c;font:600 14px ui-monospace,Consolas,monospace;width:100%;background:#f7f6ff;padding:9px 12px}#function:disabled{appearance:none;opacity:1;cursor:auto}
-#flow{padding:9px 7px 18px;background:radial-gradient(#e0e3f3 .9px,transparent 1px) center/16px 16px #fcfdff;cursor:auto}
+section{border:1px solid var(--border);background:var(--surface);min-width:0;min-height:0;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px var(--shadow)}
+h2{margin:0;padding:0 20px;min-height:54px;border-bottom:1px solid var(--border);font-size:17px;letter-spacing:-.32px}h2 svg{color:var(--accent)}h2 .fold{padding:5px;background:none;border:none;min-height:32px}h2 .fold svg{color:var(--muted)}section.collapsed>:not(h2){display:none}section.collapsed h2{height:100%;padding:14px 0;writing-mode:vertical-rl;cursor:pointer;border:none;gap:14px;letter-spacing:0;font-size:14px}section.collapsed h2 button:not(.fold){display:none}.collapsed .fold{order:-1;transform:rotate(180deg)}
+.scroll{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+#flow{padding:9px 7px 18px;background:radial-gradient(var(--dot) .9px,transparent 1px) center/16px 16px var(--flow-bg);display:block}#flow .graph{display:block;height:auto;max-width:none;margin:auto}.graph .box{cursor:pointer}.graph .question text{font-size:14px}.graph .edge{font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:4px}.graph .sel text{fill:var(--accent-text)}.graph .litEdge{stroke:var(--accent);stroke-width:3.5}
+#source{background:var(--code-bg);border-color:var(--code-line);color:#fff;box-shadow:0 6px 30px var(--shadow-2)}#source h2{border-color:var(--code-line)}#source h2 svg,#range{color:var(--code-accent)}#source select,#source button{background:var(--code-ctl);border-color:var(--code-ctl-line);color:#fff;padding:6px}#source .row{padding:12px 14px;color:var(--code-text);font-size:12px}#code{font:13px/1.75 Consolas,"Leelawadee UI",monospace;scrollbar-color:var(--code-ctl-line) transparent;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;padding-bottom:50px}.line{display:flex;border-left:3px solid transparent;padding-right:9px}.line:before{content:attr(data-n);flex:none;width:32px;padding-right:14px;text-align:right;color:var(--code-muted);user-select:none}.lit{background:var(--code-lit);border-color:var(--code-lit-line)}.kw{color:#eaa9ff}.fn{color:#8fd8ff}.num{color:#ffc390}.str{color:#9de8c8}.comment{color:#b4a3c6}
+#lookup{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent-line)}#codeBtn[aria-expanded=true]{background:var(--code-bg);color:#fff;border-color:var(--code-ctl-line)}
+#chart h2{border-bottom:0}#expand{padding:5px}
+.selector{padding:0 18px 14px;border-bottom:1px solid var(--border)}#function{color:var(--accent-text);font:600 14px ui-monospace,Consolas,monospace;width:100%;background:var(--surface-2);padding:9px 12px}#function:disabled{appearance:none;opacity:1;cursor:auto}
 .chart{width:100%;height:auto;max-width:575px;margin:auto;display:block}
-.shape{fill:#eaf1ff;stroke:#82a0d5;stroke-width:1.4}.start .shape,.end .shape{fill:#e0f6ee;stroke:#57b398}.ask .shape{fill:#fff2cf;stroke:#dbad4e}
-.selected .shape,.block:hover .shape,.block:focus-visible .shape{stroke:#6c49e1;stroke-width:3.2;filter:drop-shadow(0px 3px 3px #6b49dc22)}.selected text:last-child{fill:#5339bc}
-.block,.side{cursor:pointer;outline:none}.goto{fill:#f2efff;stroke:#c4b9fa;stroke-width:1.3}.side:hover .goto,.side:focus-visible .goto{stroke:#6948da;stroke-width:2.7}
-.tools{display:flex;gap:13px;align-items:center;padding:8px 14px;color:#536180;font-size:12px;flex-wrap:wrap}.tools span{display:flex;align-items:center;gap:6px}.tools i{display:block;width:16px;height:12px;background:#def6ee;border:1px solid #57b398;border-radius:12px}.tools span:nth-child(2) i{background:#eaf1ff;border-color:#82a0d5;border-radius:3px}.tools span:nth-child(3) i{background:#fff2cf;border-color:#dbad4e;width:11px;height:11px;transform:rotate(45deg);border-radius:0}.tools button{padding:4px}
-#step{color:#69738d;font-size:13px;font-weight:500;letter-spacing:0}
+.shape{fill:var(--shape);stroke:var(--shape-line);stroke-width:1.4}.start .shape,.end .shape{fill:var(--start);stroke:var(--start-line)}.ask .shape{fill:var(--ask);stroke:var(--ask-line)}
+.selected .shape,.block:hover .shape,.block:focus-visible .shape{stroke:var(--sel);stroke-width:3.2;filter:drop-shadow(0 0 7px var(--sel-glow))}.selected text:last-child{fill:var(--accent-text)!important}
+.block,.side{cursor:pointer;outline:none}.goto{fill:var(--goto);stroke:var(--goto-line);stroke-width:1.3}.side:hover .goto,.side:focus-visible .goto{stroke:var(--sel);stroke-width:2.7}
+.tools{display:flex;gap:13px;align-items:center;padding:8px 14px;color:var(--muted);font-size:12px;flex-wrap:wrap;border-top:1px solid var(--border)}.tools span{display:flex;align-items:center;gap:6px}.tools i{display:block;width:16px;height:12px;background:var(--start);border:1px solid var(--start-line);border-radius:12px}.tools span:nth-child(2) i{background:var(--shape);border-color:var(--shape-line);border-radius:3px}.tools span:nth-child(3) i{background:var(--ask);border-color:var(--ask-line);width:11px;height:11px;transform:rotate(45deg);border-radius:0}.tools button{min-height:32px;padding:4px}
+#step{color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0}
 #lesson{container-type:inline-size;padding:0;max-height:none}article{max-width:880px;margin:auto;padding:clamp(17px,3.6cqw,36px)}
 .crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.crumb code{font:600 14px Consolas,monospace;color:#5335c1;background:#eeebff;padding:5px 10px;border-radius:7px}
-.crumb button{padding:3px;min-height:24px;color:#626b86;font:13px Consolas,monospace;white-space:normal;text-align:left}
-h1{font-size:clamp(23px,4cqw,34px);margin:14px 0 7px;line-height:1.15;letter-spacing:-.95px}p{font-size:clamp(15px,2.18cqw,18px);line-height:1.58;margin:6px 0 12px;color:#414e6a}
-h3{font-size:17px;display:flex;align-items:center;gap:9px;margin:20px 0 4px}h3 svg{color:var(--p)}.lead{color:#4e5a75;margin-bottom:16px}
-.picture{background:#f6f6fe;border-radius:14px;padding:clamp(10px,2.8cqw,25px);border:1px solid #e5e4f6;margin:14px 0 17px}
-.picture:has(.fig:only-child){padding:7px}.picture:has(.fig:only-child):has(.fig[aria-label^=Explore]){background:white;border:none;padding:0}
+.crumb code{font:600 14px Consolas,monospace;color:var(--accent-text);background:var(--accent-soft);padding:5px 10px;border-radius:7px}
+.crumb button{padding:3px;min-height:24px;color:var(--muted);font:13px Consolas,monospace;white-space:normal;text-align:left}
+h1{font-size:clamp(23px,4cqw,34px);margin:14px 0 7px;line-height:1.2;letter-spacing:-.95px;color:var(--text)}p{font-size:clamp(15px,2.18cqw,18px);line-height:1.58;margin:6px 0 12px;color:var(--text-2)}
+h3{font-size:17px;display:flex;align-items:center;gap:9px;margin:20px 0 4px}h3 svg{color:var(--accent)}.lead{color:var(--text-2);margin-bottom:16px}
+.picture{background:var(--pic-bg);border-radius:16px;padding:clamp(10px,2.8cqw,25px);border:1px solid var(--pic-line);box-shadow:var(--pic-glow);margin:14px 0 17px}
+.picture:has(.fig:only-child){padding:7px}.picture:has(.fig.overview:only-child){background:transparent;border:none;box-shadow:none;padding:0}
 .fig{width:100%;display:block;height:auto;max-height:clamp(200px,29vh,360px);margin:auto}
-#dock{padding:12px 21px;display:flex;align-items:center;border-top:1px solid var(--line);gap:8px}#dock button{min-height:40px}
-.key,.alias{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:7px;font-size:14px;color:#4c3b51}
-.key b{background:#f1e6f0;padding:3px 7px;border-radius:5px;margin-left:7px}.key b:first-child{margin:0}
+#dock{padding:12px 21px;display:flex;align-items:center;border-top:1px solid var(--border);gap:8px}#dock button{min-height:40px}
+.key,.alias{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:7px;font-size:14px;color:var(--text-2)}
+.key b{background:var(--fig-a);padding:3px 7px;border-radius:5px;margin-left:7px}.key b:first-child{margin:0}
 .ruleGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.7cqw,20px);margin:14px 0}
-.ruleTable{border-radius:11px;overflow:hidden;border-spacing:0;text-align:center;background:#fff0d5;border:1.5px solid #d6aa68;color:#341b36;font-size:clamp(15px,2.6cqw,20px)}
-.ruleTable thead{background:linear-gradient(#542444,#310e2d);color:#fff7f3;font:700 clamp(15px,2.7cqw,20px) Georgia,serif}
-.ruleTable :is(th,td){padding:6px 4px}.ruleTable tbody tr+tr>*{border-top:1px solid #dcccaf}.ruleTable tr>*+*{border-left:1px solid #cbaf887d}
-.ruled{background:#fbf8fc;padding:15px}.ruled .fig{margin-top:12px;max-height:160px}.alias{font-size:14px;background:white;padding:8px;border-radius:8px}.alias b{color:#582578}
-.links{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.links button,.branches button{color:#533ac3;white-space:normal;text-align:left;background:#f7f6ff;border-color:#ddd7fc;min-height:41px}
-.links button:hover,.branches button:hover{border-color:#8c73ee}
-.branches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}.branches button{display:grid;grid-template-columns:auto 1fr auto;font-size:13px;gap:8px}.branches b{color:#006856}.branches button+button b{color:#9c4817}.branches strong{white-space:nowrap}
-.sequence{display:flex;align-items:stretch;justify-content:center;gap:24px}.sequence div{position:relative;display:grid;align-content:center;justify-items:center;text-align:center;background:white;padding:17px 6px;flex:1;border-radius:10px;font-size:14px;gap:7px;color:#5f6681}
-.sequence div+div:before{content:"→";position:absolute;left:-21px;align-self:center;color:#7153dd;font-size:18px}.sequence b{font-size:clamp(15px,2.65cqw,21px);color:#5335c5}
-.route,.cells{display:flex;align-items:center;gap:7px;justify-content:center}.route{padding:7px 0;justify-content:start;max-width:450px;margin:auto}.route span{flex:0 0 36%;font-weight:600}.cells b{display:grid;place-items:center;width:clamp(27px,5cqw,44px);height:clamp(33px,5.8cqw,48px);background:white;border-radius:8px;color:#4c4682;font:700 18px Consolas,monospace}.cells .focusCell{color:white;background:var(--p)}
-.numwrap{overflow:auto}.numbers{width:100%;text-align:center;border-collapse:collapse;background:white;font-size:clamp(14px,2.4cqw,18px)}.numbers td,.numbers th{padding:10px 5px;border-bottom:1px solid #e6e9f4}.numbers th{background:#eae6fd;color:#443287}.numbers td:first-child{font-weight:bold;color:#483b88}
-.sum{text-align:center;font-size:15px;padding-top:13px}.sum b{color:var(--p)}
-pre{overflow:auto;background:white;tab-size:7;padding:15px}.snippet{white-space:pre-wrap;overflow-wrap:anywhere;color:white;border-radius:11px;background:#1c2239;line-height:1.65;font-size:14px}
-#source h2{padding:0 14px}.gate svg{margin:auto}.gate input[type=password]{width:100%;background:#101728;color:white;border-color:#465373}.gate h3{justify-content:center}.gate button{margin:auto}#source select{max-width:100%}#codeHint{max-height:130px;overflow:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center}#codeHint button{white-space:normal;min-height:28px;padding:4px}
+.ruleTable{border-radius:11px;overflow:hidden;border-spacing:0;text-align:center;background:#fff3df;border:1.5px solid #e0b27a;color:#341b36;font-size:clamp(15px,2.6cqw,20px)}
+.ruleTable thead{background:linear-gradient(#5b2a63,#341540);color:#fff4ea;font:700 clamp(15px,2.7cqw,20px) Georgia,"Leelawadee UI",serif}
+.ruleTable :is(th,td){padding:6px 4px}.ruleTable tbody tr+tr>*{border-top:1px solid #e6d2b4}.ruleTable tr>*+*{border-left:1px solid #cbaf887d}
+.ruled{padding:15px}.ruled .fig{margin-top:12px;max-height:160px}.alias{font-size:14px;background:var(--card);padding:8px;border-radius:8px}.alias b{color:#6a2f8a}
+.links{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.links button,.branches button{color:var(--accent-text);white-space:normal;text-align:left;background:var(--surface-2);border-color:var(--accent-line);min-height:41px}
+.links button:hover,.branches button:hover{border-color:var(--accent-line-2);box-shadow:0 0 0 3px var(--accent-soft)}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}.branches button{display:grid;grid-template-columns:auto 1fr auto;font-size:13px;gap:8px}.branches b{color:var(--mint)}.branches button+button b{color:var(--rust)}.branches strong{white-space:nowrap}
+.sequence{display:flex;align-items:stretch;justify-content:center;gap:24px}.sequence div{position:relative;display:grid;align-content:center;justify-items:center;text-align:center;background:var(--card);padding:17px 6px;flex:1;border-radius:10px;font-size:14px;gap:7px;color:var(--muted)}
+.sequence div+div:before{content:"→";position:absolute;left:-21px;align-self:center;color:var(--accent);font-size:18px}.sequence b{font-size:clamp(15px,2.65cqw,21px);color:var(--accent-text)}
+.route,.cells{display:flex;align-items:center;gap:7px;justify-content:center}.route{padding:7px 0;justify-content:start;max-width:450px;margin:auto}.route span{flex:0 0 36%;font-weight:600}.cells b{display:grid;place-items:center;width:clamp(27px,5cqw,44px);height:clamp(33px,5.8cqw,48px);background:var(--card);border-radius:8px;color:#4f3f7a;font:700 18px Consolas,monospace}.cells .focusCell{color:#fff;background:var(--grad)}
+.numwrap{overflow:auto}.numbers{width:100%;text-align:center;border-collapse:collapse;background:var(--card);font-size:clamp(14px,2.4cqw,18px)}.numbers td,.numbers th{padding:10px 5px;border-bottom:1px solid var(--border)}.numbers th{background:var(--fig-a);color:var(--accent-text)}.numbers td:first-child{font-weight:bold;color:#563c8a}
+.sum{text-align:center;font-size:15px;padding-top:13px}.sum b{color:var(--accent)}
+pre{overflow:auto;background:var(--card);tab-size:7;padding:15px}.snippet{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--code-text);border-radius:12px;background:var(--code-bg);line-height:1.65;font-size:14px;border:1px solid var(--code-line)}
+#source h2{padding:0 14px}.gate svg{margin:auto}.gate input[type=password]{width:100%;background:var(--code-input);color:#fff;border-color:var(--code-ctl-line)}.gate h3{justify-content:center}.gate button{margin:auto}#source select{max-width:100%}#codeHint{max-height:130px;overflow:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center}#codeHint button{white-space:normal;min-height:28px;padding:4px}
 #readingBody{container-type:inline-size}#readingBody .chart{max-width:575px}
 @container(max-width:545px){.branches{grid-template-columns:1fr}.crumb{gap:5px}.crumb button{font-size:12px}.ruleTable thead{font-size:14px}.ruleTable :is(th,td){padding:6px 2px}.sequence{gap:17px}.sequence div+div:before{left:-16px}.route span{flex-basis:31%}.cells{gap:4px}.sequence b{font-size:14px;overflow-wrap:anywhere}.sequence div{font-size:12px;min-width:0}.key,.alias{font-size:13px;gap:5px}}
 @container(max-width:425px){.ruleGrid{grid-template-columns:1fr 1fr}.ruleTable:last-child{grid-column:1/-1;width:50%;justify-self:center}.sequence{display:grid;grid-template-columns:1fr;gap:13px}.sequence div{padding:10px}.sequence div+div:before{left:49%;top:-21px;transform:rotate(90deg)}.key b{margin-left:1px}.ruleTable :is(td,th){padding:5px 2px}.numbers{font-size:12px}.numbers td,.numbers th{padding:8px 3px}.alias{font-size:12px}.cells b{width:25px}.picture{padding:10px}.route{font-size:13px}}
-@media(min-width:1051px) and (max-height:810px){header{height:59px}nav{height:57px}main{height:calc(100dvh - 116px);padding-bottom:14px}h2{min-height:48px}#dock{padding:9px 19px}article{padding:16px 22px}h1{margin:9px 0 6px;font-size:26px}p{font-size:15px;margin:5px 0 10px}h3{margin:13px 0 3px}.picture{margin:10px 0}.fig{max-height:24vh}.ruled .fig{max-height:130px}.selector{padding-bottom:10px}.tools{padding:7px 12px}}
+@media(min-width:1051px) and (max-height:810px){header{height:59px}nav{height:57px}main{height:calc(100dvh - 116px);padding-bottom:14px}h2{min-height:48px}#dock{padding:9px 19px}article{padding:16px 22px}h1{margin:9px 0 6px;font-size:26px}p{font-size:15px;margin:5px 0 10px}h3{margin:13px 0 3px}.picture{margin:10px 0}.fig{max-height:24vh}.ruled .fig{max-height:130px}.selector{padding-bottom:10px}.tools{padding:7px 12px}.logo{width:40px;height:40px}.logo svg{width:33px;height:33px}}
 @media(max-width:1050px){nav{height:56px}main,.showCode main{grid-template-columns:1fr 1.22fr;height:calc(100dvh - 124px);gap:10px}.showCode main{height:auto;grid-template-rows:calc(100dvh - 144px) 680px}#source{grid-column:1/-1}.tools{gap:9px;padding:6px 9px}.tools span{font-size:11px}.tools button{padding:3px}.sub{display:none}#chart h2,#guide h2{padding:0 13px}.selector{padding:0 12px 10px}#dock{padding:9px;gap:5px}#dock button{font-size:12px;padding:6px 9px}.gate button{min-height:40px}}
-@media(max-width:760px){body{--pad:11px}header{gap:6px;height:56px}header strong{font-size:18px}.logo{padding:6px}.logo svg{width:21px;height:21px}header button{font-size:12px;padding:7px 9px}.long{display:none}nav button{font-size:13px}nav{height:51px;gap:1px}main,.showCode main{display:flex;flex-direction:column;height:auto;gap:12px}#flow{height:clamp(196px,32vh,324px);flex:none}#lesson{overflow:visible}h2{min-height:43px;font-size:15px}.tools{display:none}#function{padding:7px 10px}#source{height:78dvh}header:has(#secure:not([hidden])) .logo{display:none}header:has(#secure:not([hidden])) #codeBtn span+span{display:none}.modalHead{padding:10px 15px}#readingBody{padding:14px}.modalHead strong{font-size:16px}#dock{position:sticky;bottom:0;background:white}#guide{overflow:visible;border-radius:13px}#dock{border-radius:0 0 13px 13px}#step{font-size:12px}}
-.chart .selected text:not(:first-of-type){fill:#5036c1}
+@media(max-width:760px){:root{--pad:11px}header{gap:6px;height:56px}header strong{font-size:18px;padding-right:9px}.logo{width:36px;height:36px;border-radius:11px}.logo svg{width:30px;height:30px}header button{font-size:12px;padding:7px 9px}#themeBtn{width:34px;padding:7px}#langBtn svg{display:none}.long{display:none}nav button{font-size:13px}nav{height:51px;gap:1px}main,.showCode main{display:flex;flex-direction:column;height:auto;gap:12px}#flow{height:clamp(195px,29vh,315px);flex:none}#lesson{overflow:visible}h2{min-height:43px;font-size:15px}.tools{display:none}#function{padding:7px 10px}#source{height:78dvh}header:has(#secure:not([hidden])) .logo{display:none}header:has(#secure:not([hidden])) #codeBtn span+span{display:none}.modalHead{padding:10px 15px}#readingBody{padding:14px}.modalHead strong{font-size:16px}#dock{position:sticky;bottom:0;background:var(--surface);border-radius:0 0 13px 13px}#guide{overflow:visible;border-radius:13px}#step{font-size:12px}#readingBody .fig{max-height:220px}#guide,#chart{scroll-margin-top:6px}.chart{max-width:500px}#dock button{padding:7px 8px}}
+@media(max-width:420px){header strong:after{display:none}.sub{display:none}#lookup{padding:7px 7px}}
+.chart .selected text:not(:first-of-type){fill:var(--accent-text)!important}
 #lesson .picture.ruled{padding-bottom:10px}
-@media(max-width:760px){#flow{height:clamp(195px,29vh,315px)}#readingBody .fig{max-height:220px}#guide,#chart{scroll-margin-top:6px}.chart{max-width:500px}#dock button{padding:7px 8px}}
+.tools b{font-weight:400}
 </style><body>
-<header><div class="logo" data-icon="bot"></div><strong>MazeBot</strong><span class="sub">Code Explorer</span>
-<button id="lookup" class="push" onclick="lookup()">Path rules</button><button id="codeBtn" onclick="toggleCode()"><span data-icon="code"></span><span>Source<span class="long"> code</span></span></button><button id="secure" hidden>Lock all</button></header>
-<nav aria-label="Chapters"></nav>
+<header><div class="logo" aria-hidden="true"></div><strong>MazeBot</strong><span class="sub" data-i18n="Code Explorer">Code Explorer</span>
+<button id="lookup" class="push" onclick="lookup()" data-i18n="Path rules">Path rules</button><button id="codeBtn" onclick="toggleCode()"><span data-icon="code"></span><span><span data-i18n="Source">Source</span><span class="long" data-i18n=" code"> code</span></span></button><button id="secure" hidden data-i18n="Lock all">Lock all</button><button id="langBtn" onclick="setLang(lang=='th'?'en':'th')"></button><button id="themeBtn" onclick="setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark')"></button></header>
+<nav aria-label="Chapters" data-i18n-aria="Chapters"></nav>
 <main>
-<section id="chart"><h2><span data-icon="flow"></span>Flowchart<button class="plain push" id="expand" onclick="expand()" aria-label="View full flowchart" title="Full flowchart" data-icon="focus"></button></h2>
-<div class="selector"><select id="function" aria-label="Select function"></select></div>
+<section id="chart"><h2><span data-icon="flow"></span><span data-i18n="Flowchart">Flowchart</span><button class="plain push" id="expand" onclick="expand()" aria-label="View full flowchart" data-i18n-aria="View full flowchart" title="Full flowchart" data-i18n-title="Full flowchart" data-icon="focus"></button></h2>
+<div class="selector"><select id="function" aria-label="Select function" data-i18n-aria="Select function"></select></div>
 <div class="scroll" id="flow"></div>
-<div class="tools"><span><i></i>Start / end</span><span><i></i>Action</span><span><i></i>Question</span><button class="plain push" onclick="help()">Help</button></div>
+<div class="tools"><span><i></i><b data-i18n="Start / end">Start / end</b></span><span><i></i><b data-i18n="Action">Action</b></span><span><i></i><b data-i18n="Question">Question</b></span><button class="plain push" onclick="help()" data-i18n="Help">Help</button></div>
 </section>
-<section id="guide"><h2><span data-icon="book"></span>Code explained <span id="step" class="push"></span></h2><div id="lesson" class="scroll"></div>
-<div id="dock"><button id="back">‹ Previous</button><button class="plain" id="backTo" hidden>Return</button><button id="next" class="primary push">Next step →</button></div></section>
-<section id="source" hidden><h2><span data-icon="code"></span>Source code<button id="focusLine" class="push" data-icon="focus" title="Show current lines" aria-label="Show current lines"></button><button aria-label="Close source" onclick="toggleCode(false)">×</button></h2>
-<div class="row"><select id="file" aria-label="Source file"></select><span id="range" class="push"></span><label><input type="checkbox" id="follow" checked> Follow selected step</label></div><div id="code" class="scroll" tabindex=0></div><div id="codeHint" hidden>Choose a line to see its explanation</div></section>
+<section id="guide"><h2><span data-icon="book"></span><span data-i18n="Code explained">Code explained</span> <span id="step" class="push"></span></h2><div id="lesson" class="scroll"></div>
+<div id="dock"><button id="back" data-i18n="‹ Previous">‹ Previous</button><button class="plain" id="backTo" hidden data-i18n="nav.return">Return</button><button id="next" class="primary push">Next step →</button></div></section>
+<section id="source" hidden><h2><span data-icon="code"></span><span data-i18n="Source code">Source code</span><button id="focusLine" class="push" data-icon="focus" title="Show current lines" aria-label="Show current lines" data-i18n-title="Show current lines" data-i18n-aria="Show current lines"></button><button aria-label="Close source" data-i18n-aria="Close source" onclick="toggleCode(false)">×</button></h2>
+<div class="row"><select id="file" aria-label="Source file" data-i18n-aria="Source file"></select><span id="range" class="push"></span><label><input type="checkbox" id="follow" checked> <span data-i18n="Follow selected step">Follow selected step</span></label></div><div id="code" class="scroll" tabindex=0></div><div id="codeHint" hidden>Choose a line to see its explanation</div></section>
 </main>
-<dialog id="reading" aria-labelledby="readingTitle"><div class="modalHead row"><strong id="readingTitle"></strong><button class="push" onclick="$('reading').close()">Close ×</button></div><div id="readingBody"></div></dialog>
+<dialog id="reading" aria-labelledby="readingTitle"><div class="modalHead row"><strong id="readingTitle"></strong><button class="push" onclick="$('reading').close()" data-i18n="Close ×">Close ×</button></div><div id="readingBody"></div></dialog>
+<script>
+const TH={steps:{
+start:['เริ่ม · setup()','หุ่นยนต์แก้เขาวงกตได้อย่างไร?','หุ่นยนต์สำรวจเขาวงกตหนึ่งรอบ จดจำทางเลี้ยวที่ใช้ แล้ววิ่งตามรายการที่สั้นกว่าในรอบถัดไป','Arduino เรียก setup() เพียงครั้งเดียวเมื่อบอร์ดเริ่มทำงาน ฟังก์ชันนี้เตรียมหุ่นยนต์ เรียก scanMaze() และต่อมาเรียก runMazePATH() การเรียกแต่ละครั้งส่งการควบคุมไปยังอีกฟังก์ชันหนึ่ง เมื่อฟังก์ชันนั้นทำงานเสร็จ setup() จะทำบรรทัดถัดไปต่อ'],
+init:['initt()|เตรียมบอร์ด','เตรียมบอร์ดให้พร้อม','หุ่นยนต์ต้องมีวิธีฟังสวิตช์และส่งคำสั่งไปยังล้อ','วงเล็บหมายถึง “เรียกใช้ฟังก์ชันนี้ตอนนี้” ในที่นี้ initt() ตั้งค่าบอร์ด ชื่อนี้สะกดด้วย t สองตัวท้ายคำ เมื่อทำงานเสร็จ setup() จะไปตั้งค่าการขับเคลื่อนต่อ'],
+settings:['ตั้งความเร็วและการเลี้ยว','เลือกค่าเริ่มต้น','หุ่นยนต์เริ่มด้วยคำขอกำลังล้อ 100 และมีตัวเลขสองตัวที่บอกว่าควรเลี้ยวแรงแค่ไหน','Kp ตอบสนองต่อระยะที่เส้นห่างจากกึ่งกลาง Kd ตอบสนองต่อการเปลี่ยนแปลงของค่าคลาดเคลื่อน (error) นับจากการอ่านครั้งก่อน ค่าเหล่านี้เป็นเพียงค่าเริ่มต้น คำขอกำลังล้อจะเปลี่ยนไปเรื่อย ๆ ระหว่างวิ่งตามเส้น'],
+checkSW:['สวิตช์เป็น LOW?','หุ่นยนต์เริ่มได้หรือยัง?','สัญญาณ LOW ทำให้หุ่นยนต์รอต่อไป ส่วน HIGH ให้ทำงานต่อ','ลูป while จะถามคำถามเดิมซ้ำตราบใดที่คำตอบยังเป็นจริง ถ้าสัญญาณเป็น HIGH อยู่แล้ว หุ่นยนต์ออกจากลูปได้ทันทีโดยไม่ต้องรอการกดใหม่'],
+wait:['รอ 500 ms','รอครึ่งวินาที','ตรวจสวิตช์เสร็จแล้ว หุ่นยนต์หยุดรอ 500 มิลลิวินาที','หนึ่งวินาทีมี 1,000 มิลลิวินาที การหน่วงนี้เกิดหลังลูป จึงทำงานครั้งเดียวเมื่อสวิตช์เป็น HIGH'],
+scan:['scanMaze()|สำรวจและย่อเส้นทาง','สำรวจเขาวงกต','การวิ่งรอบแรกทำให้หุ่นยนต์ได้รายการการตัดสินใจ','scanMaze() คอยตรวจหาทางแยกไปเรื่อย ๆ เมื่อยืนยันเส้นชัยได้ จะเรียก Cal_LSRB_ALGORITHM() ก่อนจบการทำงาน setup() จึงไม่ต้องเรียกฟังก์ชันย่อรายการแยกต่างหาก'],
+pause:['สวิตช์เป็น LOW?','วางหุ่นยนต์กลับจุดเริ่ม','ต้องมีคนวางหุ่นยนต์กลับที่จุดเริ่มต้นเดิม และหันไปทางเดิม','การตรวจสวิตช์ครั้งที่สองทำงานเหมือนครั้งแรก LOW ให้เวลาคุณจัดตำแหน่งหุ่นยนต์ ถ้าสวิตช์เป็น HIGH อยู่แล้ว โปรแกรมจะทำงานต่อทันที แม้ยังไม่มีใครย้ายหุ่นยนต์'],
+wait2:['รอ 500 ms','เตรียมวิ่งซ้ำ','การหยุดรอ 500 ms ครั้งที่สองเกิดหลังการตรวจสวิตช์ครั้งที่สอง','บอร์ดไม่มีทางรู้ว่าหุ่นยนต์กลับไปอยู่ที่จุดเริ่มแล้วหรือยัง มันรู้เพียงว่าการตรวจสวิตช์จบแล้ว'],
+run:['runMazePATH()|วิ่งตามรายการที่สั้นกว่า','ทำตามทางเลือกที่บันทึกไว้','ที่ทางแยกแต่ละจุด หุ่นยนต์อ่านตัวอักษรถัดไปจากรายการที่สั้นกว่า','หุ่นยนต์ยังใช้เซนเซอร์บังคับเลี้ยวตามเส้น แต่ทิศทางที่เลือกตอนนี้มาจากหน่วยความจำ เมื่อ runMazePATH() จบการทำงาน หุ่นยนต์ก็วิ่งรอบที่สองเสร็จ'],
+setupEnd:['จบ · setup()','หลัง setup() เกิดอะไรขึ้น?','การวิ่งทั้งสองรอบเสร็จแล้ว ตอนนี้ Arduino เริ่มเรียก loop() ซ้ำไปเรื่อย ๆ','การ return จากฟังก์ชันจะคืนการควบคุมให้โค้ดที่เรียกมัน ณ จุดนี้ Arduino เปลี่ยนจาก setup() ไปเป็น loop() โดยอัตโนมัติ'],
+stop:['เริ่ม · loop()','ทำไมหุ่นยนต์จึงหยุดนิ่ง?','Arduino เรียก loop() ต่อไปเรื่อย ๆ หลัง setup() ทำงานเสร็จ','หุ่นยนต์ตัวนี้สำรวจและวิ่งซ้ำทั้งหมดใน setup() งานเดียวที่เหลือของ loop() คือสั่งกำลังเป็นศูนย์ต่อไป'],
+stopCmd:['move() · กำลังเป็นศูนย์|จบการเรียกครั้งนี้','สั่งให้ล้อทั้งสองหยุด','คำขอกำลังของล้อทั้งสองเป็นศูนย์ เวลารอก็เป็นศูนย์','การหน่วงเวลาเป็นศูนย์ไม่ได้ทำให้ข้ามคำสั่งมอเตอร์ เมื่อถึงวงเล็บปีกกาปิด Arduino จะเรียก loop() อีกครั้ง คำขอเดิมจึงถูกส่งซ้ำ'],
+scanStart:['เริ่ม · scanMaze()','หุ่นยนต์เลือกทางเลี้ยวอย่างไร?','อ่านเซนเซอร์ทั้งห้าจากซ้ายไปขวาของตัวหุ่นยนต์เอง เซนเซอร์ตรงกลางคือ S2','ค่าต่ำกว่า 400 หมายถึงสีดำ สูงกว่า 400 หมายถึงสีขาว ค่า 400 พอดีไม่นับเป็นทั้งสองสี แต่ละรอบเริ่มด้วยการหาคู่เซนเซอร์สีดำที่ขอบด้านใดด้านหนึ่ง ถ้าพบ ให้ทดสอบแถบกว้าง ต่อด้วยด้านซ้าย แล้วด้านขวา ถ้าไม่พบ ให้ตรวจหาทางตัน รอบปกติจบด้วย pid()'],
+cycle:['เริ่มรอบใหม่','ทำซ้ำจนถึงเส้นชัย','ลูปทำให้หุ่นยนต์ตัดสินใจต่อไปได้เรื่อย ๆ ระหว่างวิ่ง','ลูปนี้ไม่มีจำนวนรอบตายตัว มีเพียงการยืนยันเส้นชัยที่ใช้ break เพื่อออกจากลูป การกลับตัวที่ทางตันยังนำไปสู่รอบใหม่'],
+sense:['คู่เซนเซอร์ด้านใด|ด้านหนึ่งเป็นสีดำ?','มีทางแยกหรือไม่?','มองหาเซนเซอร์สีดำสองตัวติดกันด้านใดด้านหนึ่ง เซนเซอร์มืดตัวเดียวยังไม่พอ','S0 และ S1 ต้องเห็นสีดำทั้งคู่ หรือ S3 และ S4 ต้องเห็นสีดำทั้งคู่ AND เชื่อมเซนเซอร์สองตัวในคู่เดียวกัน OR หมายความว่าคู่ใดก็ได้ ถ้าคู่แรกผ่าน หุ่นยนต์ข้ามการทดสอบคู่ที่สองได้'],
+isWide:['ดำทั้งห้าตัว?','นี่อาจเป็นเส้นชัย?','ทั้งสี่แยกและแถบเส้นชัยอาจคลุมเซนเซอร์ทั้งห้าตัวได้','นี่คือการตรวจแรกในกิ่งทางแยก การเห็นสีดำทั้งห้าตัวบอกเพียงว่าแถบนั้นกว้าง หุ่นยนต์ต้องมองต่อไปข้างหน้าอีกครั้ง ถ้ามีเซนเซอร์แม้แต่ตัวเดียวไม่ผ่าน จะไปตรวจหาช่องทางด้านซ้าย'],
+probeWide:['FF() · 200 ms','มองเลยแถบแรกไป','วิ่งตรงไป 200 ms ก่อนตรวจอีกครั้ง','FF() สั่งให้ล้อทั้งสองเดินหน้าเท่ากัน เมื่อหุ่นยนต์เคลื่อนที่ เซนเซอร์จะไปอยู่บนส่วนอื่นของเทป การทดสอบถัดไปจึงใช้ค่าที่อ่านใหม่'],
+stillWide:['S0 และ S4|ยังดำอยู่?','แถบกว้างยังต่อเนื่องไหม?','ครั้งนี้มีเพียงเซนเซอร์สองตัวด้านนอกที่ต้องเห็นสีดำ','ถ้าปลายทั้งสองยังเห็นแถบอยู่ หุ่นยนต์ถือว่าเป็นเส้นชัย ถ้าปลายด้านใดไม่ดำแล้ว จะถือเป็นสี่แยกและเลี้ยวซ้าย'],
+finishDrive:['FF() · 600 ms','ขับเข้าเส้นชัย','หลังการตรวจ 200 ms แรก หุ่นยนต์เดินหน้าต่ออีก 600 ms','การเดินหน้าครั้งที่สองเกิดขึ้นหลังจากเซนเซอร์ด้านนอกทั้งสองยืนยันแถบแล้วเท่านั้น ให้แยกจากการเคลื่อนที่สั้น ๆ ที่ใช้ทดสอบแถบ'],
+wide:['move() · กำลังเป็นศูนย์|รอ 1,000 ms','หยุดหนึ่งวินาที','หุ่นยนต์สั่งกำลังเป็นศูนย์ที่ล้อทั้งสองและรอ 1,000 ms','หุ่นยนต์พบเส้นชัยแล้ว ตอนนี้ต้องออกจากลูปสำรวจเพื่อไปจัดการกับเส้นทางที่บันทึกไว้'],
+breakScan:['break · ออกจากลูป','ออกจากลูป','เส้นชัยเป็นกรณีเดียวที่ข้ามขั้นการบังคับเลี้ยวตามปกติ','break กระโดดออกจากลูปที่ใกล้ที่สุด ไม่ได้ออกจากทั้งฟังก์ชัน คำสั่งถัดไปคือการคำนวณทางลัดหลังลูป','หลังลูป'],
+crossLeft:['LL() · เข้าใกล้ 300 ms','เลี้ยวซ้ายที่สี่แยก','ถ้าแถบกว้างหายไป ให้เดินหน้าอีก 300 ms ก่อนเลี้ยวซ้าย','ตัวเลขนี้คือเวลาเข้าใกล้ จากนั้น LL() จะหมุนตัวจนหาเส้นเจออีกครั้ง หุ่นยนต์บันทึกทางเลือกหลังการเคลื่อนที่นั้นจบลง'],
+saveCross:['AddPATH() · บันทึก L','บันทึกทางเลือกที่สี่แยก','ต่อท้าย L ในเส้นทางที่บันทึกไว้ ถ้ายังมีที่ว่าง','สังเกตว่ากิ่งนี้ไปที่ใดต่อ การตรวจช่องทางซ้ายเป็น if แยกอีกอัน จึงอ่านเซนเซอร์ใหม่ได้หลังเลี้ยว'],
+isLeft:['S0, S1 ดำ และ|S3, S4 ขาว?','มีช่องทางด้านซ้ายไหม?','S0 และ S1 ต้องเห็นสีดำทั้งคู่ S3 และ S4 ต้องเห็นสีขาวทั้งคู่','ค่าตรงกลางไม่มีผลต่อการทดสอบนี้ ค่าเหล่านี้อ่านใหม่ จึงอาจต่างจากค่าก่อนเลี้ยวที่สี่แยก ถ้ารูปแบบไม่ผ่าน ให้ไปตรวจด้านขวาซึ่งเป็นการตรวจอิสระ'],
+delayLeft:['รอ 5 ms','รอให้สัญญาณกะพริบผ่านไป','รอห้าในพันวินาที','จุดมืดสั้น ๆ อาจดูเหมือนช่องทางได้ชั่วขณะ การรอทำให้หุ่นยนต์มีโอกาสตรวจรูปแบบเดิมอีกครั้ง'],
+confirmLeft:['รูปแบบซ้ายเดิม|หลัง 5 ms?','ช่องทางซ้ายยังอยู่ไหม?','ทดสอบคู่ซ้ายและคู่ขวาซ้ำด้วยค่าที่อ่านใหม่','ถ้ารูปแบบหายไป ให้ข้ามการเลี้ยวและไม่บันทึก L การตรวจด้านขวายังทำงานต่อ การยืนยันไม่ผ่านไม่ได้แปลว่าเป็นทางตัน'],
+left:['LL() · เข้าใกล้ 500 ms','เลี้ยวซ้าย','เดินหน้า 500 ms ให้ล้อเข้าใกล้มุมมากขึ้น แล้วหมุนตัวไปทางซ้าย','LL() จัดการการเลี้ยวและหาเส้นใหม่โดยใช้เซนเซอร์ด้านนอก โปรแกรมจึงไม่ได้สั่งมุมที่แน่นอน'],
+saveLeft:['AddPATH() · บันทึก L','จำการเลี้ยวซ้าย','บันทึก L หนึ่งตัวหลังเลี้ยวเสร็จ','ถัดไป ตรวจด้านขวาโดยใช้ค่าที่อ่านใหม่ นี่เป็นคำสั่ง if ใหม่ จึงยังทำงานได้แม้หลังเลี้ยวซ้ายสำเร็จ'],
+isRight:['S0, S1 ขาว และ|S3, S4 ดำ?','มีช่องทางด้านขวาไหม?','S0 และ S1 ต้องเห็นสีขาวทั้งคู่ S3 และ S4 ต้องเห็นสีดำทั้งคู่','ช่องทางขวาอาจเป็นมุมเลี้ยวหรือทางแยกข้าง ให้ยืนยันช่องทางก่อน ถ้ารูปแบบไม่ผ่าน ให้ไปที่การบังคับเลี้ยวตามปกติทันที'],
+delayRight:['รอ 5 ms','หยุดก่อนตรวจอีกครั้ง','รูปแบบด้านขวาต้องรอสั้น ๆ เช่นเดียวกับด้านซ้าย','การรอเพียงอย่างเดียวไม่ได้ทำให้ล้อเป็นศูนย์ มันแค่เลื่อนการตรวจครั้งถัดไป'],
+confirmRight:['รูปแบบขวาเดิม|หลัง 5 ms?','ช่องทางขวายังอยู่ไหม?','อ่านคู่เซนเซอร์ทั้งสองด้านอีกครั้ง','ถ้าช่องทางหายไป ไม่ต้องบันทึกอะไรและบังคับเลี้ยวต่อ ถ้ายังอยู่ หุ่นยนต์ต้องมองเลยทางแยกไปก่อนจะเลือกทิศทาง'],
+probeRight:['FF() · 200 ms','เคลื่อนผ่านทางแยก','เดินหน้า 200 ms แล้วมองอีกครั้ง','ที่ตัวทางแยกเอง จุดมืดตรงกลางอาจเป็นส่วนของทางแยก การเดินหน้าทำให้หุ่นยนต์ตรวจได้ว่าทางตรงยังมีต่อหรือไม่'],
+right:['S1, S2, S3|ตัวใดดำ?','ยังไปตรงได้ไหม?','ในเซนเซอร์ตรงกลางสามตัว ขอเพียงตัวเดียวเห็นสีดำก็พอ','OR ทำให้ S1, S2 หรือ S3 ตัวใดตัวหนึ่งตอบว่าใช่ได้ หุ่นยนต์เลือกไปตรงก่อนเลี้ยวขวา ถ้าการทดสอบสีดำทั้งสามไม่ผ่าน จะเลี้ยวขวา'],
+straight:['pidTime() · 300 ms','วิ่งตามเส้นตรงต่อไป','บังคับเลี้ยวตามเส้นเป็นเวลา 300 ms','นี่คือการตัดสินใจที่ทางแยก จึงได้ตัวอักษรหนึ่งตัว หุ่นยนต์เลือกไปตรงแม้จะเลี้ยวขวาได้'],
+saveF:['AddPATH() · บันทึก F','จำทางเลือกไปตรง','ในเวิร์กช็อปเรียกการไปตรงว่า S แต่ในโค้ดนี้ตัวอักษรที่บันทึกคือ F (forward)','เส้นตรงธรรมดาไม่ได้เพิ่ม F หุ่นยนต์บันทึกตัวอักษรนี้เพราะมีช่องทางขวาและมันเลือกไปตรง','กลับไปบังคับเลี้ยว'],
+rightTurn:['RR() · เข้าใกล้ 300 ms','เลี้ยวขวา','ไม่มีเซนเซอร์ตรงกลางตัวใดพบทางข้างหน้า ช่องทางขวาจึงเป็นทางไปต่อ','RR() เข้าใกล้ก่อน 300 ms จากนั้นล้อซ้ายหมุนไปข้างหน้าและล้อขวาหมุนถอยหลังเพื่อหมุนตัวหุ่นยนต์'],
+saveR:['AddPATH() · บันทึก R','จำการเลี้ยวขวา','ต่อท้าย R หลังการเลี้ยวขวาจบ','ตอนนี้หุ่นยนต์กลับไปบังคับเลี้ยวต่อ การตรวจว่าขาวทั้งหมดอยู่อีกฝั่งของการตัดสินใจแรก จึงไม่ทำงานที่นี่','กลับไปบังคับเลี้ยว'],
+dead:['ขาวทั้งห้าตัว?','เส้นหมดแล้วหรือ?','มาที่นี่เมื่อการทดสอบแรกไม่พบคู่สีดำด้านใดเลย','ถ้าเซนเซอร์ทุกตัวเห็นสีขาว ให้ถือว่าเป็นทางตัน ถ้ามีการทดสอบสีขาวไม่ผ่านแม้แต่ตัวเดียว ก็บังคับเลี้ยวต่อ ช่องว่างในเทปอาจดูเหมือนทางตันได้'],
+back:['Uturn() · กลับตัว','กลับตัวไปหาทางแยก','หุ่นยนต์หมุนกลับทั้งตัวเพื่อหาเส้นที่เพิ่งวิ่งตามมา','Uturn() เดินหน้า หมุนตัวไปทางซ้าย และค้นหาเทป จากนั้นหุ่นยนต์จะเดินหน้าไปตามทางกลับได้'],
+saveB:['AddPATH() · บันทึก B','บันทึกทางตัน','B หมายถึงกลับตัว ตัวอักษรนี้ช่วยให้หุ่นยนต์พบทางอ้อมในภายหลัง','ตัวอย่างเช่น LBL หมายถึงหุ่นยนต์เลี้ยวซ้าย กลับตัว แล้วเลี้ยวซ้ายอีกครั้ง ในรอบวิ่งซ้ำ มันไปตรงแทนได้'],
+pid:['pid() · วิ่งตามเส้น','บังคับเลี้ยวแล้วตรวจอีกครั้ง','รอบปกติแต่ละรอบจบด้วยการปรับการเลี้ยวเล็กน้อย','pid() หาตำแหน่งเทปและปรับล้อทั้งสอง เมื่อทำงานเสร็จ ลูปจะเริ่มใหม่ที่คำถามคู่เซนเซอร์ด้านข้าง การบังคับเลี้ยวนี้ไม่ได้เพิ่มตัวอักษรในเส้นทาง','ทำลูปซ้ำ'],
+finish:['Cal_LSRB_ALGORITHM()','ย่อเส้นทางที่บันทึกไว้','มีเพียงการยืนยันเส้นชัยที่มาถึงขั้นนี้','หลัง break ออกจากลูป หุ่นยนต์ใช้ทางเลี้ยวที่บันทึกไว้สร้างรายการที่สอง รายการแรกยังอยู่ครบ'],
+returnScan:['กลับไป setup()','กลับสู่โปรแกรมหลัก','การสำรวจและการย่อเส้นทางเสร็จสมบูรณ์','return จบ scanMaze() โปรแกรมทำต่อที่การตรวจสวิตช์ครั้งที่สองใน setup() หุ่นยนต์ไม่ได้ขับกลับไปจุดเริ่มเอง'],
+save:['เริ่ม · AddPATH()','หุ่นยนต์บันทึกทางเลี้ยวอย่างไร?','เส้นทางคือรายการที่มีที่ว่างสำหรับตัวอักษร 100 ตัว AddPATH() รับทิศทางครั้งละหนึ่งตัว','ความยาวปัจจุบันบอกว่าช่องว่างถัดไปอยู่ที่ใด หมายเลขช่องเริ่มจากศูนย์ รายการที่มีสองตัวอักษรจึงใช้ช่อง 0 และ 1'],
+capacity:['เก็บไว้ไม่ถึง|100 ตัวอักษร?','ยังมีที่ว่างไหม?','ช่องสุดท้ายที่ใช้ได้คือ 99','เมื่อความยาวเป็น 100 แล้ว ก็ไม่มีที่ให้เขียน ฟังก์ชันจะ return โดยไม่เปลี่ยนรายการหรือความยาว'],
+append:['เขียนตัวอักษรใหม่','เติมช่องว่างถัดไป','สมมติว่ารายการมี L และ B อยู่แล้ว ความยาวคือ 2','L ที่เข้ามาจะไปอยู่ในช่อง 2 ซึ่งเป็นกล่องที่สาม การเขียนตัวอักษรกับการเพิ่มตัวนับเป็นสองการกระทำแยกกัน'],
+count:['เพิ่มความยาวทีละ 1','เลื่อนตัวนับไปข้างหน้า','ตอนนี้รายการมีสามตัวอักษร','การเพิ่มตัวนับหนึ่งทำให้ช่อง 3 เป็นช่องว่างถัดไป นี่คือการเพิ่มค่า (increment)'],
+returnAdd:['กลับไป scanMaze()','สำรวจต่อ','ฟังก์ชันที่เรียกจะทำงานต่อจากคำขอบันทึกพอดี','ไม่ว่าตัวอักษรจะใส่ได้หรือรายการเต็มแล้ว ฟังก์ชันจะกลับไปยังตำแหน่งเดิมในการสำรวจ'],
+short:['เริ่ม|Cal_LSRB_ALGORITHM()','LBL กลายเป็นทางตรงได้อย่างไร?','เลี้ยวซ้าย กลับตัว แล้วเลี้ยวซ้ายอีกครั้ง คุณจะหันไปทางเดียวกับการไปตรง','หาการเคลื่อนที่สามครั้งล่าสุดในตาราง แล้วแทนทั้งสามด้วยการเคลื่อนที่เดียวในช่อง “เก็บไว้” ตารางใช้ S แทนการไปตรง ในเส้นทางของ Arduino การเคลื่อนที่เดียวกันนี้เก็บเป็น F'],
+clear:['ตั้งความยาวรายการสั้นเป็น 0','เริ่มรายการที่สอง','เก็บเส้นทางเดิมไว้ และเริ่มรายการทำงานด้วยความยาวศูนย์','เปลี่ยนแค่ตัวนับก็พอ ตัวอักษรเก่าที่อยู่นอกความยาวที่ใช้งานจะถูกเพิกเฉย'],
+more:['ยังมีตัวอักษรเดิม|ให้คัดลอกอีกไหม?','ตัวอักษรถัดไปคืออะไร?','อ่านจากรายการเดิมตามลำดับ เริ่มที่ช่องศูนย์','ตัวชี้ของรายการเดิมเลื่อนหนึ่งครั้งต่อหนึ่งตัวอักษร หยุดเมื่อถึงความยาวของรายการเดิม แม้รายการทำงานจะสั้นลงแล้วก็ตาม'],
+copy:['คัดลอกหนึ่งตัวอักษร|เพิ่มความยาวรายการสั้น','คัดลอกก่อนหาทางลัด','นำตัวอักษรหนึ่งตัวจากเส้นทางเดิมไปต่อท้ายรายการทำงาน','ความยาวเพิ่มขึ้นหนึ่ง ตอนนี้โปรแกรมตรวจได้ว่าตัวอักษรล่าสุดทำให้ครบรูปแบบทางอ้อมหรือไม่'],
+three:['มีตัวอักษรทำงาน|อย่างน้อยสามตัว?','ดูเฉพาะสามตัวสุดท้าย','ถ้ามีน้อยกว่าสามตัว ก็ยังไม่มีอะไรให้เปรียบเทียบ','เมื่อรายการยาวพอ ให้หยิบตัวที่สามจากท้าย ตัวที่สองจากท้าย และตัวสุดท้ายตามลำดับ ใน FLBL ตัว F แรกอยู่นอกกลุ่ม'],
+rules:['สามตัวสุดท้าย|ตรงกับกฎไหม?','หาตัวแทนที่','มองตัวอักษรทั้งสามเป็นกลุ่มเดียว แล้วอ่านข้ามไปหาการเคลื่อนที่ที่จะเก็บไว้','ทุกกฎมี B อยู่ตรงกลาง สำหรับ LBL การเลี้ยวซ้ายสองครั้งกับการกลับตัวพาคุณผ่านทางแยกโดยหันไปทางตรง ถ้าไม่มีแถวที่ตรงกัน ให้เก็บทั้งสามตัวไว้'],
+shrink:['ลดความยาวลง 3','ลบกลุ่มที่ตรงกัน','เลื่อนท้ายรายการทำงานถอยหลังสามช่อง','ตัวอักษรเก่าอาจยังอยู่ในหน่วยความจำ แต่อยู่นอกส่วนที่ใช้งาน จนกว่าจะมีตัวอักษรอื่นเขียนทับ'],
+replace:['เขียนตัวแทนที่|เพิ่มความยาว 1','เขียนตัวอักษรเดียวแทน','เอาออกสามตัว ใส่หนึ่งตัว รายการจึงสั้นลงสองตัวอักษร','โค้ดเขียน F สำหรับการไปตรง แล้วไปยังตัวอักษรเดิมตัวถัดไป ไม่ได้ย่อหน้าต่างเดิมซ้ำหลายครั้ง','ทำต่อ'],
+skip:['เก็บทั้งสามตัวไว้','ปล่อยกลุ่มที่ไม่ตรงกฎไว้','กลุ่มอย่าง FFR ไม่มีการกลับตัวอยู่ตรงกลาง','ไม่มีกฎที่ตรงกัน ตัวนับและตัวอักษรจึงคงเดิม นี่คือเส้นทางเมื่อการทดสอบการแทนที่ไม่ผ่าน'],
+nextInput:['เลื่อนตัวชี้รายการเดิม','ไปยังตัวอักษรเดิมตัวถัดไป','ลูปตรวจได้อย่างมากหนึ่งกลุ่มต่อหนึ่งตัวอักษรเดิม','ตัวแทนที่อาจกลายเป็นส่วนของกลุ่มถัดไปเมื่อมีตัวอักษรใหม่เข้ามา วิธีนี้ลบทางอ้อมที่รู้จัก แต่ไม่รับประกันว่าจะได้เส้นทางสั้นที่สุดในทุกเขาวงกต','ทำซ้ำ'],
+returnShort:['กลับไป scanMaze()','รายการที่สั้นกว่าพร้อมแล้ว','ทางเลือกเดิมหกตัว LBLFRR กลายเป็น FFRR','ตอนนี้มีการตัดสินใจสี่ครั้งให้วิ่งซ้ำ เป็นการเปรียบเทียบจำนวนการตัดสินใจเท่านั้น ไม่ได้วัดระยะทางหรือเวลาขับ'],
+runStart:['เริ่ม · runMazePATH()','หุ่นยนต์วิ่งซ้ำเส้นทางอย่างไร?','หุ่นยนต์เริ่มที่ต้นรายการที่สั้นกว่าและวิ่งตามเส้นอีกครั้ง','ทุกครั้งที่คู่เซนเซอร์ด้านข้างเห็นสีดำ หุ่นยนต์จะดูทางเลือกถัดไปที่บันทึกไว้ ระหว่างทางแยก มันบังคับเลี้ยวโดยไม่ใช้ตัวอักษรเลย'],
+index:['ตั้งตัวชี้เส้นทางเป็น 0','เริ่มที่ตัวอักษรแรก','ตัวชี้ (index) คือที่คั่นหน้าสำหรับทางเลือกถัดไป','ช่องศูนย์เก็บตัวอักษรแรก ที่คั่นบอกหุ่นยนต์ว่าต้องดูที่ไหน โดยไม่ได้ลบตัวอักษรระหว่างทาง'],
+runCycle:['เริ่มรอบวิ่งซ้ำ','มองหาทางแยกถัดไป','ทดสอบทางแยกซ้ำไปเรื่อย ๆ ขณะหุ่นยนต์เคลื่อนที่','โปรแกรมออกจากลูปนี้ก็ต่อเมื่อพบทางแยกหลังจากใช้เส้นทางครบทั้งหมดแล้ว'],
+cross:['คู่เซนเซอร์ด้านใด|ด้านหนึ่งเป็นสีดำ?','ถึงเวลาอ่านตัวอักษรหรือยัง?','S0 กับ S1 พร้อมกัน หรือ S3 กับ S4 พร้อมกัน จะทำให้เปิดดูรายการ','หุ่นยนต์ใช้การทดสอบคู่ด้านข้างแบบเดียวกับตอนสำรวจ เส้นธรรมดาจะส่งตรงไปที่ pid() โดยไม่เปลี่ยนตัวชี้'],
+done:['ตัวชี้ถึงหรือเกิน|ความยาวรายการ?','ใช้ตัวอักษรหมดแล้วหรือยัง?','ตรวจตัวชี้ก่อนอ่านตัวอักษรตัวถัดไป','เส้นทางสี่ตัวอักษรมีช่อง 0 ถึง 3 ตัวชี้ 4 หมายถึงรายการหมดแล้ว ให้หยุดที่ทางแยกนี้โดยไม่พยายามอ่านช่อง 4'],
+haltRun:['FF() · 200 ms','เดินหน้าที่ทางแยกสุดท้าย','หุ่นยนต์เดินหน้า 200 ms','การวิ่งซ้ำไม่ได้ทดสอบแถบกว้างซ้ำ ทางแยกใด ๆ ที่เข้าเงื่อนไขหลังตัวอักษรตัวสุดท้ายจะเริ่มลำดับการหยุดนี้'],
+haltZero:['move() · กำลังเป็นศูนย์|รอ 1,000 ms','หยุดล้อ','สั่งกำลังเป็นศูนย์และรอหนึ่งวินาที','หลังรอเสร็จ return จะออกจากฟังก์ชัน เส้นทางนี้ไม่มีการบังคับเลี้ยวเพิ่มเติม'],
+returnRun:['กลับไป setup()','จบการวิ่งรอบที่สอง','ฟังก์ชันวิ่งซ้ำทำงานของมันเสร็จแล้ว','การควบคุมกลับไปที่ setup() จากนั้น Arduino จะเรียก loop() ซ้ำ ๆ เพื่อให้ล้อหยุดนิ่ง'],
+take:['อ่านตัวอักษรปัจจุบัน','อ่านก่อนเลื่อน','ที่ตัวชี้ 2 ใน FFRR หุ่นยนต์อ่านได้ R','เก็บตัวอักษรที่เลือกไว้แยกต่างหาก การเลื่อนตัวชี้ภายหลังจะไม่เปลี่ยนทิศทางที่เพิ่งอ่าน'],
+advance:['เพิ่มตัวชี้ทีละ 1','เลื่อนที่คั่น','ตอนนี้ที่คั่นชี้ไปที่ช่อง 3 แต่การเคลื่อนที่ปัจจุบันยังเป็น R จากช่อง 2','การเพิ่มค่าก่อนสั่งเคลื่อนที่ทำให้ทางแยกถัดไปใช้ช่องถัดไป'],
+execute:['L → LL()     R → RR()|F → FF()     B → Uturn()','ตัวอักษรเรียกการเคลื่อนที่ใด?','ใช้ทิศทางที่อ่านไว้ก่อนเลื่อนตัวชี้','ในการวิ่งซ้ำ L, R และ F ใช้เวลา 400 ms สำหรับการเข้าใกล้หรือเดินหน้า B เรียก Uturn() ซึ่งมีจังหวะเวลาของตัวเอง มีเพียงการเคลื่อนที่ของตัวอักษรที่บันทึกไว้เท่านั้นที่ทำงาน'],
+again:['pid() · วิ่งตามเส้น','บังคับเลี้ยวไปยังทางแยกถัดไป','หุ่นยนต์ปรับการเลี้ยวหลังการเคลื่อนที่ปกติหรือหลังช่วงเส้นธรรมดา','รอบถัดไปตรวจหาทางแยกอีกครั้ง การใช้ตัวอักษรตัวสุดท้ายอย่างเดียวไม่ได้ทำให้หุ่นยนต์หยุด มันต้องพบคู่ด้านข้างอีกครั้งก่อน','ทำลูปซ้ำ'],
+error:['เริ่ม · pid()','หุ่นยนต์บังคับเลี้ยวอย่างไร?','หุ่นยนต์ต้องการให้เส้นสีดำอยู่ใต้เซนเซอร์ตรงกลาง ตำแหน่งนั้นคือ 2,000','pid() ถาม ReadLine() ว่าเส้นอยู่ที่ไหน แล้วใช้ค่าคลาดเคลื่อนปัจจุบันและการเปลี่ยนแปลงของมันปรับล้อ แม้จะชื่อ pid แต่ตัวควบคุมนี้ใช้เพียง P และ D'],
+measure:['ReadLine() · หาตำแหน่ง','หาเส้นก่อน','ตำแหน่ง 2,400 หมายถึงเส้นอยู่ทางขวาของกึ่งกลางเล็กน้อย','ReadLine() รวมคะแนนเซนเซอร์ทั้งห้าเป็นตำแหน่งเดียว ตัวเลขที่ส่งกลับมาเรียกว่าค่าที่คืน (return value)'],
+calculate:['หาค่าคลาดเคลื่อนและค่าแก้','ควรเลี้ยวมากแค่ไหน?','ลบตำแหน่งกึ่งกลางออกจากตำแหน่งที่วัดได้ ค่าคลาดเคลื่อนเป็นบวกหมายถึงเทปอยู่ทางขวา','พจน์ P ตอบสนองต่อค่าคลาดเคลื่อนปัจจุบัน D ตอบสนองต่อการเปลี่ยนแปลงจากค่าคลาดเคลื่อนครั้งก่อน บวกสองพจน์ ตัดเศษทศนิยมทิ้ง แล้วจำค่าคลาดเคลื่อนปัจจุบันไว้ใช้ครั้งต่อไป'],
+power:['ปรับและจำกัดกำลังล้อทั้งสอง','เลี้ยวด้วยการเปลี่ยนกำลังล้อ','บวกค่าแก้ที่ล้อซ้าย และลบที่ล้อขวา','คำขอที่มากกว่าอาจเกิน 100 แต่ละล้อถูกจำกัดแยกกันให้อยู่ในช่วง −100 ถึง 100 คำสั่งติดลบหมายถึงถอยหลัง'],
+powerSend:['move() · ไม่หน่วงเวลา|กลับไปที่ผู้เรียก','ส่งคำสั่งล้อ','คำสั่งมอเตอร์มีผลทันทีแม้ไม่มีการรอ','ผู้เรียกตรวจเส้นได้อีกครั้งทันที การปรับเล็ก ๆ จำนวนมากแบบนี้ทำให้หุ่นยนต์อยู่ใกล้เทป'],
+position:['เริ่ม · ReadLine()','เทปอยู่ตรงไหน?','ลองนึกถึงไม้บรรทัดวางขวางเซนเซอร์ทั้งห้า ซ้ายสุดคือ 0 และขวาสุดคือ 4,000','ReadLine() แปลงคะแนนความมืดห้าค่าเป็นตำแหน่งเดียว คะแนนที่สูงกว่าจะดึงคำตอบให้เข้าใกล้เซนเซอร์ของมัน'],
+readScores:['Read() · รับคะแนนห้าค่า','เริ่มจากคะแนนความมืด','ล้างผลรวมสะสม แล้วขอคะแนนที่ปรับเทียบแล้วห้าค่าจาก Read()','ค่าดิบกับคะแนนความมืดเป็นตัวเลขคนละตัว การคำนวณตำแหน่งใช้คะแนน'],
+votes:['ถ่วงน้ำหนักแต่ละเซนเซอร์','ให้จุดที่มืดกว่ามีน้ำหนักมากกว่า','สำหรับแต่ละคะแนนที่มากกว่า 10 ให้คูณคะแนนกับตำแหน่งเซนเซอร์ รวมผลคูณเหล่านี้ และรวมคะแนนที่มีส่วนร่วมด้วย','เมื่อใช้การตั้งค่าพื้นหลังแบบอื่น แต่ละคะแนนจะกลายเป็น 1,000 ลบคะแนนนั้นก่อน ซึ่งเปลี่ยนคะแนนที่ใช้ที่นี่ การทดสอบทางแยกด้วยค่าดิบแยกเป็นอีกส่วน'],
+lost:['ไม่มีคะแนน|เกิน 200?','เส้นหายไปหรือเปล่า?','เส้นที่มองเห็นต้องมีคะแนนอย่างน้อยหนึ่งค่าที่มากกว่า 200','คะแนน 200 ร่วมในผลรวมได้ แต่ไม่ได้พิสูจน์ว่ามองเห็นเส้น หุ่นยนต์จึงตรวจการมองเห็นก่อนหาร'],
+fallback:['คืนค่า 0 หรือ 4,000','ใช้ด้านที่จำได้ล่าสุด','ถ้าตำแหน่งที่ดีล่าสุดต่ำกว่า 2,000 ให้คืนค่า 0 มิฉะนั้นคืนค่า 4,000','เมื่อหุ่นยนต์หลุดเส้น มันจะค้นหาทางด้านที่จำได้ โดยไม่เขียนทับตำแหน่งที่ดีล่าสุดด้วยค่าเดานั้น'],
+mean:['บันทึกและคืนตำแหน่ง','หาค่าเฉลี่ยถ่วงน้ำหนัก','หารผลรวมของผลคูณด้วยผลรวมของคะแนนที่มีส่วนร่วม','เก็บเฉพาะส่วนจำนวนเต็ม ค่านี้กลายเป็นตำแหน่งที่จำไว้ และเป็นค่าที่คืนให้ฟังก์ชันที่ขอ'],
+scale:['เริ่ม · Read()','แปลงค่าดิบเป็นคะแนน','ในหุ่นยนต์ตัวนี้ ค่าดิบที่ต่ำกว่าหมายถึงพื้นผิวที่มืดกว่า การบังคับเลี้ยวเข้าใจง่ายขึ้นถ้าคะแนนสูงหมายถึงมืด','Read() ขอค่าเฉลี่ยจาก readPrivate() แล้วปรับสเกลแต่ละค่า ผลลัพธ์คือคะแนนห้าค่าตั้งแต่ 0 ถึง 1,000'],
+averages:['readPrivate() · ค่าเฉลี่ย','หาค่าเฉลี่ยก่อนแปลง','แต่ละคะแนนเริ่มจากค่าเฉลี่ยของการวัดสี่ครั้ง','ช่องเก็บห้าช่องเดียวกันเก็บค่าเฉลี่ยดิบก่อน แล้วจึงเก็บคะแนนที่แปลงแล้ว'],
+clip:['แปลงและจำกัดแต่ละคะแนน|กลับไปที่ผู้เรียก','อยู่ภายในสเกล','ค่า 300 กลายเป็น 1,000 ค่า 600 กลายเป็น 0','การแปลงใช้เลขคณิตจำนวนเต็ม ผลลัพธ์ที่เกิน 1,000 หรือต่ำกว่า 0 จะถูกตัดให้เป็นขีดจำกัดที่ใกล้ที่สุด'],
+sample:['เริ่ม · readPrivate()','ทำไมต้องอ่านสี่ครั้ง?','เซนเซอร์อาจให้ตัวเลขต่างกันเล็กน้อยแม้หุ่นยนต์แทบไม่ขยับ การเฉลี่ยช่วยลดความแปรปรวนเล็ก ๆ','ลูปนอกทำงานสี่รอบ ลูปในวนผ่าน S0 ถึง S4 รอบละครั้ง สี่รอบ รอบละห้าค่า ได้การวัด 20 ครั้ง'],
+zeros:['ล้างผลรวมห้าค่า','ล้างผลรวมเก่า','เริ่มด้วยศูนย์สำหรับเซนเซอร์ทุกตัว','พารามิเตอร์พอยน์เตอร์ทำให้ฟังก์ชันนี้เขียนผลลงในห้าช่องเดียวกับที่ผู้เรียกส่งมา'],
+rounds:['สี่รอบของ S0–S4','อ่านไล่ทีละแถว','อ่านเซนเซอร์ครบห้าตัวก่อนเริ่มรอบใหม่','บวกค่าที่อ่านแต่ละค่าเข้ากับผลรวมของเซนเซอร์ตัวนั้นเอง อย่าปนค่าจากคอลัมน์ต่างกัน'],
+average:['ปัดเศษแต่ละค่าเฉลี่ย|กลับไปที่ผู้เรียก','ปัดเป็นจำนวนเต็ม','บวก 2 เข้ากับผลรวมแต่ละค่าก่อนหารด้วย 4','เลื่อนบิตของ 4 ไปทางขวาหนึ่งบิตได้ 2 การบวกครึ่งหนึ่งของตัวหารทำให้การหารจำนวนเต็มปัดผลรวมที่ไม่ติดลบเป็นจำนวนเต็มที่ใกล้ที่สุด'],
+timed:['เริ่ม · pidTime()','ควรบังคับเลี้ยวต่ออีกนานแค่ไหน?','บางครั้งหุ่นยนต์ต้องบังคับเลี้ยวช่วงสั้น ๆ หลังเลี้ยว','pidTime() ตรวจเวลาที่ผ่านไปซ้ำ ๆ จำนวนครั้งที่ปรับการเลี้ยวขึ้นอยู่กับว่าบอร์ดทำงานเร็วแค่ไหน'],
+startClock:['จำเวลาเริ่มต้น','อ่านนาฬิกา','millis() บอกบอร์ดว่าผ่านไปกี่มิลลิวินาทีนับตั้งแต่เริ่มทำงาน','ลบเวลาเริ่มที่บันทึกไว้ออกจากเวลาที่อ่านภายหลัง จะได้เวลาที่ผ่านไป'],
+timeLeft:['ยังมีเวลาเหลือ?','ควรบังคับเลี้ยวอีกไหม?','เปรียบเทียบเวลาที่ผ่านไปกับระยะเวลาที่ขอ','สำหรับช่วง 300 ms เวลาที่ผ่านไปพอดี 300 ms ก็พอที่จะออกจากลูปแล้ว'],
+repeatPD:['pid() · เลี้ยวหนึ่งครั้ง','ปรับแก้หนึ่งครั้ง','อ่านเส้นอีกครั้งและปรับกำลังล้อ','การปรับแต่ละครั้งใช้การวัดใหม่ โปรแกรมตรวจนาฬิกาอีกครั้งหลังจากนั้น','ตรวจเวลาอีกครั้ง'],
+timeStop:['move() · กำลังเป็นศูนย์|กลับไปที่ผู้เรียก','จบการเคลื่อนที่ตามเวลา','เมื่อหมดช่วงเวลา ให้ส่งคำสั่งกำลังเป็นศูนย์แยกต่างหาก','คำสั่งที่ชัดเจนนี้คือสิ่งที่หยุดการเคลื่อนที่ การหน่วงเวลาอย่างเดียวจะปล่อยให้คำขอเดิมยังมีผลอยู่'],
+debug:['เริ่ม · viewSerial()','เซนเซอร์อ่านค่าได้เท่าไร?','แต่ละแถวแสดงค่าดิบเฉลี่ยห้าค่าจากซ้ายไปขวา','การวินิจฉัยเสริมนี้ถูกปิดไว้ระหว่างการเริ่มทำงานปกติ ถ้าเปิดใช้ มันจะทำซ้ำตลอดไป และโปรแกรมเขาวงกตปกติจะทำงานต่อไม่ได้'],
+debugPrint:['หาค่าเฉลี่ยและพิมพ์|ค่าดิบห้าค่า','อ่านหนึ่งแถว','แต่ละค่าตามด้วยจุลภาคและแท็บ บรรทัดใหม่คั่นแต่ละตัวอย่าง','มองหาค่าที่น้อยที่สุดในแต่ละแถวเพื่อหาเซนเซอร์ที่มืดที่สุด','ทำซ้ำตลอดไป'],
+debugLine:['เริ่ม|viewReadLineSerial()','ค่าไหนมาก่อน?','คะแนนห้าค่าที่เก็บไว้จะพิมพ์ออกมาก่อนคำนวณตำแหน่งถัดไป','การวินิจฉัยเสริมนี้ถูกปิดไว้ระหว่างการเริ่มทำงานปกติ ถ้าเปิดใช้ มันจะทำซ้ำตลอดไป และโปรแกรมเขาวงกตปกติจะทำงานต่อไม่ได้'],
+debugLinePrint:['พิมพ์คะแนนที่เก็บไว้ห้าค่า|แล้วพิมพ์ตำแหน่งใหม่','อ่านหนึ่งแถว','คะแนนห้าค่าแรกอาจเป็นศูนย์ ตัวเลขสุดท้ายใช้ค่าที่อ่านครั้งถัดไปแล้ว','แถวถัดไปเริ่มด้วยคะแนนที่อัปเดตจากการคำนวณตำแหน่งครั้งก่อน','ทำซ้ำตลอดไป'],
+forward:['เริ่ม · FF()','ขับตรงไปข้างหน้า','ให้กำลังบวกเท่ากันแก่ล้อทั้งสองเพื่อให้หมุนไปข้างหน้าพร้อมกัน เป็นการเคลื่อนที่แบบง่ายที่ไม่ตรวจเส้นระหว่างรอ','หุ่นยนต์ใช้การเคลื่อนที่นี้เมื่อต้องมองเลยทางแยกไปเล็กน้อย ระยะทางขึ้นอยู่กับความเร็วล้อ การยึดเกาะ และความยาวของเวลารอ'],
+ffEnd:['move() · กำลังเท่ากัน|กลับเมื่อรอเสร็จ','ไปตรงต่อ','คำขอกำลังเดียวกันส่งไปยังล้อทั้งสอง','เวลาบอกบอร์ดว่าต้องรอนานแค่ไหน ไม่ได้กำหนดระยะทาง และไม่ได้เพิ่มคำสั่งหยุด'],
+ll:['เริ่ม · LL()','เลี้ยวไปทางซ้าย','หุ่นยนต์เคลื่อนเข้าไปในทางแยกเล็กน้อย จากนั้นหมุนล้อซ้ายถอยหลังและล้อขวาไปข้างหน้า ทำให้ด้านหน้าหันไปทางซ้าย','หลัง 200 มิลลิวินาที มันเริ่มตรวจเซนเซอร์ซ้ายสุด และหมุนตัวต่อจนเซนเซอร์นั้นเห็นเส้นมากพอ จากนั้นวิ่งตามเส้น 300 มิลลิวินาที'],
+llLead:['FF() · เข้าใกล้','เดินหน้าก่อน','ผู้เรียกเป็นผู้กำหนดเวลาเดินหน้าเข้าใกล้','การเข้าใกล้ทำให้เพลาล้อมีที่ว่างพอจะเลี้ยวที่มุม'],
+llSpin:['หมุนตัวซ้าย · 200 ms','หมุนล้อสวนทางกัน','ล้อซ้ายหมุนถอยหลังขณะที่อีกล้อหมุนไปข้างหน้า','การหมุนตัวครั้งแรกใช้เวลา 200 ms มุมในภาพเป็นค่าประมาณ หุ่นยนต์ไม่มีการวัดมุมในส่วนนี้'],
+llTest:['คะแนน S0|ต่ำกว่า 100?','เจอเทปอีกครั้งหรือยัง?','Read() อัปเดตคะแนน ดูที่ S0 ซึ่งอยู่ด้านนอกของการเลี้ยว','ต่ำกว่า 100 ให้ค้นหาต่อ ตั้งแต่ 100 ขึ้นไป ให้เริ่มกลับเข้าเส้น นี่คือคะแนนที่ปรับเทียบแล้ว ซึ่งแยกจากเกณฑ์ค่าดิบ 400'],
+llMore:['หมุนตัวต่อและอ่านค่า','มองอีกครั้ง','หมุนไปทางเดิมต่อและตรวจอีกครั้ง','ถ้าเซนเซอร์ไม่เคยเจอเส้นเลย ลูปนี้อาจทำงานต่อไปไม่สิ้นสุด','ตรวจ S0 อีกครั้ง'],
+llRecover:['pidTime() · 300 ms|กลับไปที่ผู้เรียก','เข้าเส้นให้มั่นคง','บังคับเลี้ยว 300 ms หลังเจอเส้น','ฟังก์ชันจับเวลาสั่งกำลังเป็นศูนย์ตอนจบ ก่อนส่งการควบคุมกลับไปที่ผู้เรียก'],
+rr:['เริ่ม · RR()','เลี้ยวไปทางขวา','หุ่นยนต์เคลื่อนเข้ามุม แล้วขับล้อซ้ายไปข้างหน้าและล้อขวาถอยหลัง ด้านหน้าจึงหันไปทางขวา','หลัง 200 มิลลิวินาทีแรก เซนเซอร์ด้านนอกทางขวาจะคอยดูเส้นใหม่ เมื่อคะแนนถึง 100 หุ่นยนต์วิ่งตามเส้นต่ออีก 300 มิลลิวินาที'],
+rrLead:['FF() · เข้าใกล้','เดินหน้าก่อน','ผู้เรียกเป็นผู้กำหนดเวลาเดินหน้าเข้าใกล้','การเข้าใกล้ทำให้เพลาล้อมีที่ว่างพอจะเลี้ยวที่มุม'],
+rrSpin:['หมุนตัวขวา · 200 ms','หมุนล้อสวนทางกัน','ล้อขวาหมุนถอยหลังขณะที่อีกล้อหมุนไปข้างหน้า','การหมุนตัวครั้งแรกใช้เวลา 200 ms มุมในภาพเป็นค่าประมาณ หุ่นยนต์ไม่มีการวัดมุมในส่วนนี้'],
+rrTest:['คะแนน S4|ต่ำกว่า 100?','เจอเทปอีกครั้งหรือยัง?','Read() อัปเดตคะแนน ดูที่ S4 ซึ่งอยู่ด้านนอกของการเลี้ยว','ต่ำกว่า 100 ให้ค้นหาต่อ ตั้งแต่ 100 ขึ้นไป ให้เริ่มกลับเข้าเส้น นี่คือคะแนนที่ปรับเทียบแล้ว ซึ่งแยกจากเกณฑ์ค่าดิบ 400'],
+rrMore:['หมุนตัวต่อและอ่านค่า','มองอีกครั้ง','หมุนไปทางเดิมต่อและตรวจอีกครั้ง','ถ้าเซนเซอร์ไม่เคยเจอเส้นเลย ลูปนี้อาจทำงานต่อไปไม่สิ้นสุด','ตรวจ S4 อีกครั้ง'],
+rrRecover:['pidTime() · 300 ms|กลับไปที่ผู้เรียก','เข้าเส้นให้มั่นคง','บังคับเลี้ยว 300 ms หลังเจอเส้น','ฟังก์ชันจับเวลาสั่งกำลังเป็นศูนย์ตอนจบ ก่อนส่งการควบคุมกลับไปที่ผู้เรียก'],
+ut:['เริ่ม · Uturn()','กลับตัวไปหาเส้น','ที่ทางตัน หุ่นยนต์เดินหน้า 800 มิลลิวินาทีก่อนเริ่มเลี้ยวซ้าย','มันหมุนตัวอย่างน้อย 600 มิลลิวินาที จากนั้นเฝ้าดูเซนเซอร์ซ้ายสุดจนคะแนนความมืดถึง 100 แล้ววิ่งตามเส้นที่หาเจอ 300 มิลลิวินาที'],
+utLead:['FF() · 800 ms','เดินหน้าก่อน','เข้าใกล้ 800 ms ก่อนหมุนตัว','การเข้าใกล้ทำให้เพลาล้อมีที่ว่างพอจะเลี้ยวที่มุม'],
+utSpin:['หมุนตัวซ้าย · 600 ms','หมุนล้อสวนทางกัน','ล้อซ้ายหมุนถอยหลังขณะที่อีกล้อหมุนไปข้างหน้า','การหมุนตัวครั้งแรกใช้เวลา 600 ms มุมในภาพเป็นค่าประมาณ หุ่นยนต์ไม่มีการวัดมุมในส่วนนี้'],
+utTest:['คะแนน S0|ต่ำกว่า 100?','เจอเทปอีกครั้งหรือยัง?','Read() อัปเดตคะแนน ดูที่ S0 ซึ่งอยู่ด้านนอกของการเลี้ยว','ต่ำกว่า 100 ให้ค้นหาต่อ ตั้งแต่ 100 ขึ้นไป ให้เริ่มกลับเข้าเส้น นี่คือคะแนนที่ปรับเทียบแล้ว ซึ่งแยกจากเกณฑ์ค่าดิบ 400'],
+utMore:['หมุนตัวต่อและอ่านค่า','มองอีกครั้ง','หมุนไปทางเดิมต่อและตรวจอีกครั้ง','ถ้าเซนเซอร์ไม่เคยเจอเส้นเลย ลูปนี้อาจทำงานต่อไปไม่สิ้นสุด','ตรวจ S0 อีกครั้ง'],
+utRecover:['pidTime() · 300 ms|กลับไปที่ผู้เรียก','เข้าเส้นให้มั่นคง','บังคับเลี้ยว 300 ms หลังเจอเส้น','ฟังก์ชันจับเวลาสั่งกำลังเป็นศูนย์ตอนจบ ก่อนส่งการควบคุมกลับไปที่ผู้เรียก'],
+move:['เริ่ม · move()','การเคลื่อนที่ทำงานอย่างไร?','การเคลื่อนที่หนึ่งครั้งประกอบด้วยคำขอกำลังล้อซ้าย คำขอกำลังล้อขวา และเวลารอ','ลำดับสำคัญ ส่งคำสั่งล้อก่อน แล้วจึงรอ แม้เวลารอเป็นศูนย์ คำสั่งทั้งสองก็ยังถูกส่ง'],
+send:['motor() · ส่งกำลัง','ตั้งสัญญาณล้อทั้งสอง','motor() แปลงคำขอทั้งสองเป็นสัญญาณทิศทางและกำลัง','เมื่อตั้งสัญญาณแล้ว บอร์ดจะรอตามเวลาที่ขอ'],
+delayEnd:['รอ แล้วกลับ','เมื่อหมดเวลารอจะเกิดอะไรขึ้น?','บอร์ดพร้อมทำคำสั่งถัดไป','คำขอกำลังล้อยังมีผลอยู่จนกว่าจะมีคำสั่งใหม่มาแทน'],
+motor:['เริ่ม · motor()','ล้อได้รับสัญญาณอย่างไร?','เครื่องหมายบวกลบเลือกทิศทาง ขนาดของตัวเลขควบคุมปริมาณกำลังที่ขอ','แต่ละล้อมีสัญญาณทิศทางของตัวเองและเอาต์พุต PWM ซึ่งส่งพัลส์เพื่อควบคุมกำลังมอเตอร์'],
+limitPower:['จำกัดและแปลงกำลัง','แปลงเป็นค่า PWM','ก่อนอื่นให้แต่ละคำขออยู่ระหว่าง −100 ถึง 100','คูณด้วย 255 แล้วหารด้วย 100 การหารจำนวนเต็มตัดเศษทิ้ง ดังนั้น 50 ไม่ว่าบวกหรือลบจะได้ขนาด 127'],
+leftPWM:['ตั้งเอาต์พุตล้อซ้าย','ตั้งช่องสัญญาณซ้าย','บวกหมายถึงเดินหน้า ลบหมายถึงถอยหลัง','เมื่อคำขอเป็นศูนย์ ช่องซ้ายตั้งอินพุตทิศทางทั้งสองเป็น HIGH และเอาต์พุต PWM เป็น 255'],
+rightPWM:['ตั้งเอาต์พุตล้อขวา|กลับไปที่ผู้เรียก','ตรวจช่องสัญญาณขวา','ล้อขวาใช้กฎทิศทางเดียวกันขณะเคลื่อนที่','เมื่อคำขอเป็นศูนย์ อินพุตทิศทางก็เป็น HIGH เช่นกัน แต่เอาต์พุต PWM เป็น 0 พฤติกรรมการเบรกจริงขึ้นอยู่กับฮาร์ดแวร์'],
+pins:['เริ่ม · การตั้งค่าบอร์ด','ขาแต่ละขาทำหน้าที่อะไร?','การประกาศเหล่านี้ตั้งชื่อให้จุดเชื่อมต่อของบอร์ด ใช้ได้กับทั้งสี่แท็บในสเก็ตช์','การเชื่อมต่อมอเตอร์ใช้ขาดิจิทัล เซนเซอร์ห้าตัวใช้อินพุตแอนะล็อก นี่คือแผนผังเชิงตรรกะจากโปรแกรม โดยจัดกลุ่มขาตามหน้าที่'],
+limits:['ตั้งขนาดรายการและตัวอย่าง','ที่เก็บข้อมูลและจำนวนเซนเซอร์','ตัวเลขสามตัวนี้กำหนดขนาดของรายการและจำนวนการวัดที่จะเก็บ','หุ่นยนต์บันทึกทางเลือกเส้นทางได้ 100 ครั้ง ใช้เซนเซอร์ห้าตัว และอ่านแต่ละตัวสี่ครั้ง'],
+calibration:['ตั้งค่าการปรับเทียบเซนเซอร์','การเชื่อมต่อเซนเซอร์','หุ่นยนต์อ่านอินพุตแอนะล็อกห้าช่อง ตั้งแต่ A0 ถึง A4','คะแนนความมืดใช้ 300 และ 600 เป็นปลายทั้งสองของสเกล การตัดสินสีดำและขาวที่แยกกันใช้ 400'],
+memory:['เตรียมค่าการบังคับเลี้ยว','หน่วยความจำการบังคับเลี้ยว','ในการบังคับเลี้ยว หุ่นยนต์จำว่าเส้นเคยอยู่ที่ไหน และตอนนี้ห่างจากกึ่งกลางเท่าไร','โปรแกรมเก็บค่าคลาดเคลื่อนครั้งก่อนไว้ เพื่อตอบสนองเมื่อตำแหน่งเส้นเปลี่ยนไป'],
+lists:['เตรียมรายการเส้นทางทั้งสอง','รายการเส้นทางสองรายการ','รายการหนึ่งบันทึกการวิ่งรอบแรก อีกรายการเก็บเส้นทางที่สั้นกว่า','ทั้งสองเริ่มต้นว่าง และมีตัวนับแยกกัน หุ่นยนต์จึงเก็บทางเลือกเดิมไว้ได้ครบ'],
+boardInit:['เริ่ม · initt()','อะไรถูกตั้งค่าก่อน?','เตรียมบอร์ดก่อนส่งคำสั่งล้อครั้งแรก','t สองตัวใน initt() เป็นส่วนหนึ่งของชื่อ ฟังก์ชันนี้เปิดการสื่อสารแบบอนุกรม ตั้งขามอเตอร์เป็นเอาต์พุต และเตรียมอินพุตสวิตช์'],
+serial:['Serial · 9,600 baud','เตรียมการเชื่อมต่ออนุกรม','บอร์ดกับ Serial Monitor ต้องใช้ความเร็วสื่อสารตรงกัน','Serial Monitor แสดงค่าที่ฟังก์ชันวินิจฉัยส่งมาได้ การเปิดการเชื่อมต่ออย่างเดียวยังไม่ได้เริ่มการทดสอบเหล่านั้น'],
+outputs:['ตั้งขามอเตอร์เป็นเอาต์พุต','ส่งสัญญาณออก','หกขาส่งคำสั่งจากบอร์ดไปยังไดรเวอร์มอเตอร์','มอเตอร์แต่ละตัวใช้สัญญาณทิศทางสองเส้นและสัญญาณกำลังหนึ่งเส้น'],
+input:['ตั้งอินพุตสวิตช์|กลับไป setup()','อ่านสวิตช์','ขาสวิตช์ใช้ตัวต้านทานพูลอัปภายในของบอร์ด','โปรแกรมตรวจระดับสัญญาณ ค่า LOW ทำให้ลูปรอยังทำงานต่อ และค่า HIGH ทำให้ลูปจบ'],
+black:['เริ่ม · b()','พื้นผิวเป็นสีดำหรือไม่?','อ่านเซนเซอร์ที่เลือกตอนนี้เลย ค่าดิบจะถูกเปรียบเทียบกับ 400','ค่าที่อ่านต่ำกว่า 400 คืนค่า true ค่า 400 พอดีคืนค่า false ทั้ง b() และ w() การเรียกแต่ละครั้งได้ค่าที่อ่านใหม่'],
+blackQ:['ค่าดิบ|ต่ำกว่า 400?','ตรวจค่าที่อ่านใหม่','การทดสอบมีคำตอบได้เพียงสองแบบ คือ true หรือ false','หมายเลขเซนเซอร์เลือกอินพุตแอนะล็อกหนึ่งช่อง การทดสอบนี้ใช้ค่าดิบก่อนการปรับเทียบ'],
+blackT:['คืนค่า true','ผ่านการทดสอบ','ค่าที่อ่านน้อยกว่า 400','ฟังก์ชันที่เรียกได้รับ true และตัดสินใจต่อ'],
+blackF:['คืนค่า false','ไม่ผ่านการทดสอบ','ค่าที่อ่านไม่ผ่านการเปรียบเทียบนี้','เพราะค่า 400 พอดีไม่ใช่ทั้งดำและขาว การไม่ผ่านการทดสอบสีหนึ่งจึงไม่ได้พิสูจน์ว่าเป็นอีกสี'],
+white:['เริ่ม · w()','พื้นผิวเป็นสีขาวหรือไม่?','อ่านเซนเซอร์ที่เลือกตอนนี้เลย ค่าดิบจะถูกเปรียบเทียบกับ 400','ค่าที่อ่านสูงกว่า 400 คืนค่า true ค่า 400 พอดีคืนค่า false ทั้ง b() และ w() การเรียกแต่ละครั้งได้ค่าที่อ่านใหม่'],
+whiteQ:['ค่าดิบ|สูงกว่า 400?','ตรวจค่าที่อ่านใหม่','การทดสอบมีคำตอบได้เพียงสองแบบ คือ true หรือ false','หมายเลขเซนเซอร์เลือกอินพุตแอนะล็อกหนึ่งช่อง การทดสอบนี้ใช้ค่าดิบก่อนการปรับเทียบ'],
+whiteT:['คืนค่า true','ผ่านการทดสอบ','ค่าที่อ่านมากกว่า 400','ฟังก์ชันที่เรียกได้รับ true และตัดสินใจต่อ'],
+whiteF:['คืนค่า false','ไม่ผ่านการทดสอบ','ค่าที่อ่านไม่ผ่านการเปรียบเทียบนี้','เพราะค่า 400 พอดีไม่ใช่ทั้งดำและขาว การไม่ผ่านการทดสอบสีหนึ่งจึงไม่ได้พิสูจน์ว่าเป็นอีกสี'],
+}}
+TH.notes={
+pins:'การประกาศ (define) ตั้งชื่อสั้น ๆ ให้ตัวเลขคงที่ PWM1 หมายถึงขา 5 และ PWM2 หมายถึงขา 6',
+limits:'การประกาศทั้งสามเป็นค่าคงที่ที่ลูปและอาร์เรย์ใช้',
+calibration:'ห้าค่าในแต่ละอาร์เรย์ตรงกับเซนเซอร์ห้าตัว F เก็บค่าที่ปรับสเกลล่าสุด',
+memory:'int เก็บจำนวนเต็ม float เก็บตัวเลขที่มีทศนิยมได้ Integral ถูกประกาศไว้แต่ไม่ได้ใช้ในการคำนวณการบังคับเลี้ยว',
+lists:'อาร์เรย์ char เก็บตัวอักษรช่องละหนึ่งตัว ตัวนับเริ่มที่ศูนย์',
+threshold:'bool คือคำตอบแบบใช่หรือไม่ใช่ ฟังก์ชันทั้งสองอ่านเซนเซอร์ที่เลือกแยกกัน'}
+TH.short={checkSW:'ตรวจอีกครั้ง',pause:'ตรวจอีกครั้ง',dead:'ขาวหมด?',isLeft:'ตรวจซ้าย',isRight:'ตรวจขวา',crossLeft:'สี่แยก',pid:'บังคับเลี้ยว',rightTurn:'เลี้ยวขวา',cycle:'รอบใหม่',finish:'ย่อเส้นทาง',returnAdd:'กลับ',returnShort:'กลับ',nextInput:'ตัวถัดไป',skip:'เก็บไว้',more:'ยังมีอีก?',again:'บังคับเลี้ยว',take:'อ่านตัวอักษร',runCycle:'รอบใหม่',mean:'ใช้ค่าเฉลี่ย',timeStop:'หยุด',timeLeft:'เหลือเวลา?',blackF:'คืน false',whiteF:'คืน false',
+ isWide:'ดำทั้งห้า?',probeWide:'FF() 200 ms',stillWide:'ปลายยังดำ?',finishDrive:'FF() 600 ms',crossLeft:'สี่แยก',delayLeft:'รอ 5 ms',delayRight:'รอ 5 ms',left:'เลี้ยวซ้าย',probeRight:'FF() 200 ms',straight:'ไปตรง',back:'กลับตัว',wait:'รอ 500 ms',wait2:'รอ 500 ms',append:'เขียนตัวอักษร',returnScan:'กลับ',copy:'คัดลอก',rules:'ตรงกฎ?',shrink:'ลดความยาว',haltRun:'FF() 200 ms',done:'ใช้หมดแล้ว?',repeatPD:'pid() หนึ่งครั้ง',fallback:'คืน 0 / 4,000',blackT:'คืน true',whiteT:'คืน true'}
+TH.help='<p>เริ่มที่รูปทรงสีเขียว แล้วอ่านตามลูกศรลงไป ที่รูปข้าวหลามตัดสีเหลือง ให้เลือก “ใช่” หรือ “ไม่” ลิงก์ที่มีหมายเลขทางขวาจะพาไปยังขั้นอื่นในฟังก์ชันเดียวกัน</p><p>เลือกรูปทรงใดก็ได้เพื่อดูภาพและคำอธิบาย ปุ่ม “บล็อกถัดไป” อ่านบล็อกตามลำดับ รวมถึงทางเลือกอื่น ๆ โดยไม่ได้สั่งให้หุ่นยนต์ทำงาน</p><p>ใช้เมนูฟังก์ชันเพื่อสลับฟังก์ชันในบทเดียวกัน สำหรับ Maze.ino ให้เริ่มที่บท “สำรวจเขาวงกต” ซึ่งมี AddPATH() อยู่ในเมนู ฟังก์ชันย่อเส้นทางและวิ่งซ้ำมีบทของตัวเอง</p><p>เลือกการอ้างอิงบรรทัดเพื่อเปิดหน้าต่างโค้ดที่ได้รับการป้องกัน เฉพาะผู้สอนที่ได้รับอนุญาตเท่านั้นที่ปลดล็อกโค้ดต้นฉบับได้</p>'
+TH.lookup='<p>เริ่มจากด้านล่าง เลี้ยวซ้ายเข้าทางตัน กลับตัว แล้วเลี้ยวซ้ายอีกครั้ง จะพาคุณผ่านทางแยกไปตรง ๆ ให้แทน LBL ด้วย S บนกระดาษ หรือ F ในรายการของหุ่นยนต์</p>'
+TH.p={
+'MazeBot · Code Explorer':'MazeBot · สำรวจโค้ด','Code Explorer':'สำรวจโค้ด','Path rules':'กฎย่อเส้นทาง','Source':'โค้ด',' code':'ต้นฉบับ','Lock all':'ล็อกทั้งหมด','Chapters':'บทเรียน',
+'Flowchart':'ผังงาน','View full flowchart':'ดูผังงานเต็ม','Full flowchart':'ผังงานเต็ม','Select function':'เลือกฟังก์ชัน','Start / end':'เริ่ม / จบ','Action':'การกระทำ','Question':'คำถาม','Help':'วิธีอ่าน',
+'Code explained':'อธิบายโค้ด','‹ Previous':'‹ ก่อนหน้า','nav.return':'ย้อนกลับ','Next step →':'ขั้นถัดไป →','Source code':'โค้ดต้นฉบับ','Show current lines':'แสดงบรรทัดปัจจุบัน','Close source':'ปิดโค้ด','Source file':'ไฟล์โค้ด','Follow selected step':'ตามขั้นที่เลือก','Close ×':'ปิด ×',
+'Switch to Thai':'เปลี่ยนเป็นภาษาไทย','Switch to English':'เปลี่ยนเป็นภาษาอังกฤษ','Switch to dark theme':'สลับเป็นธีมมืด','Switch to light theme':'สลับเป็นธีมสว่าง',
+'Overview':'ภาพรวม','Scan maze':'สำรวจเขาวงกต','Simplify path':'ย่อเส้นทาง','Replay route':'วิ่งซ้ำเส้นทาง','Line following':'วิ่งตามเส้น','Motor control':'ควบคุมมอเตอร์','Board setup':'ตั้งค่าบอร์ด',
+'Maze code locked':'โค้ด Maze ถูกล็อก','Source code locked':'โค้ดต้นฉบับถูกล็อก','Maze.ino needs its own password.':'Maze.ino ต้องใช้รหัสผ่านของตัวเอง','A TA can unlock the main, sensor and motor files together.':'TA ปลดล็อกไฟล์หลัก ไฟล์เซนเซอร์ และไฟล์มอเตอร์ได้พร้อมกัน','Password':'รหัสผ่าน','Maze password':'รหัสผ่าน Maze','TA password':'รหัสผ่าน TA','Unlock Maze.ino':'ปลดล็อก Maze.ino','Unlock 3 files':'ปลดล็อก 3 ไฟล์','Explore the flowcharts and lessons while the code is locked.':'ระหว่างที่โค้ดถูกล็อก คุณยังสำรวจผังงานและบทเรียนได้',
+'Checking…':'กำลังตรวจสอบ…','Open this file in a browser with Web Crypto support.':'เปิดไฟล์นี้ในเบราว์เซอร์ที่รองรับ Web Crypto','Incorrect password. Try again.':'รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง','Web Crypto unavailable. Use a browser that supports secure local files.':'ใช้ Web Crypto ไม่ได้ โปรดใช้เบราว์เซอร์ที่รองรับไฟล์ในเครื่องแบบปลอดภัย','Locked':'ถูกล็อก',
+'Choose a line to inspect its lesson':'เลือกบรรทัดเพื่อดูบทเรียน','Choose a line to see its explanation':'เลือกบรรทัดเพื่อดูคำอธิบาย','Choose another line to see its explanation':'เลือกบรรทัดอื่นเพื่อดูคำอธิบาย','{0} lines':'{0} บรรทัด','Line {0}':'บรรทัด {0}','Lines {0}–{1}':'บรรทัด {0}–{1}','This line is a comment, a structural line or has no separate lesson.':'บรรทัดนี้เป็นคอมเมนต์ เป็นบรรทัดโครงสร้าง หรือไม่มีบทเรียนแยก','Steps on line {0}':'ขั้นตอนในบรรทัด {0}',
+'Step {0}. {1}':'ขั้น {0}. {1}','Go to step {0}. {1}':'ไปขั้น {0}. {1}','Yes':'ใช่','No':'ไม่','Go':'ไป','Step {0}':'ขั้น {0}','From step {0}':'มาจากขั้น {0}','{0} flowchart':'ผังงาน {0}',
+'Next chapter →':'บทถัดไป →','Next function →':'ฟังก์ชันถัดไป →','Next block →':'บล็อกถัดไป →','Overview ↑':'ภาพรวม ↑','Step {0} of {1}':'ขั้น {0} จาก {1}','{0} → Step {1}':'{0} → ขั้น {1}','See {0} flowchart →':'ดูผังงาน {0} →','What the code means':'โค้ดนี้หมายความว่าอะไร','Read scanMaze() →':'อ่าน scanMaze() →','See path reduction →':'ดูการย่อเส้นทาง →','Flowchart · {0}':'ผังงาน · {0}','How to read the flowchart':'วิธีอ่านผังงาน','Path reduction rules':'กฎการย่อเส้นทาง','See the flowchart →':'ดูผังงาน →',
+'Straight · store F':'ตรงไป · บันทึก F','Start at the bottom. Left, back and left arrive at the same exit as going straight.':'เริ่มจากด้านล่าง ซ้าย กลับ ซ้าย ไปถึงทางออกเดียวกับการไปตรง',
+'1   Explore':'1   สำรวจ','2   Simplify':'2   ย่อ','3   Replay':'3   วิ่งซ้ำ','Find the turns':'หาทางเลี้ยว','Skip the detour':'ข้ามทางอ้อม','One move instead':'เหลือก้าวเดียว','Explore a branch, reduce LBL to F and take the straight path on replay.':'สำรวจทางแยก ย่อ LBL เป็น F แล้วไปทางตรงในรอบวิ่งซ้ำ',
+'Front sensor row':'แถวเซนเซอร์ด้านหน้า','Black':'ดำ','White':'ขาว','Robot’s left  →  Robot’s right':'ซ้ายของหุ่นยนต์  →  ขวาของหุ่นยนต์','Example sensor pattern {0}, where one means black':'ตัวอย่างรูปแบบเซนเซอร์ {0} โดย 1 หมายถึงสีดำ',
+'Drive forward':'ขับไปข้างหน้า','During the pivot':'ระหว่างหมุนตัว','Right wheel':'ล้อขวา','Left wheel':'ล้อซ้าย','Reverse':'ถอยหลัง','Forward':'เดินหน้า','Wheel directions for {0}':'ทิศทางล้อสำหรับ {0}',
+'Once':'ครั้งเดียว','After replay':'หลังวิ่งซ้ำ','Repeat':'ทำซ้ำ','1 · Look':'1 · มอง','Side pairs':'คู่ด้านข้าง','2 · Decide':'2 · ตัดสินใจ','Move if needed':'เคลื่อนถ้าจำเป็น','3 · Steer':'3 · บังคับเลี้ยว',
+'Keep checking ↻':'ตรวจต่อ ↻','Wait 500 ms':'รอ 500 ms','Then':'จากนั้น','Continue':'ทำต่อ','Start':'เริ่ม','Delay':'หน่วง',
+'Connection':'การเชื่อมต่อ','Power / input':'กำลัง / อินพุต','Direction pins':'ขาทิศทาง','Left motor':'มอเตอร์ซ้าย','Right motor':'มอเตอร์ขวา','Switch':'สวิตช์','Sensors':'เซนเซอร์','A0 to A4':'A0 ถึง A4',
+'Base power':'กำลังพื้นฐาน','Kp · distance':'Kp · ระยะห่าง','Kd · change':'Kd · การเปลี่ยนแปลง','Before':'ก่อน','Store {0}':'บันทึก {0}','Slots start at 0. This example writes to slot 2.':'ช่องเริ่มที่ 0 ตัวอย่างนี้เขียนลงช่อง 2',
+'First slot':'ช่องแรก','Last slot':'ช่องสุดท้าย','100 used':'ใช้ครบ 100','Ignore next letter':'ไม่รับตัวถัดไป',
+'First look':'มองครั้งแรก','Two possible readings':'ค่าที่อาจอ่านได้สองแบบ','Finish':'เส้นชัย','Straight':'ตรงไป','Confirmed':'ยืนยันแล้ว','Crossing':'สี่แยก','Right turn':'เลี้ยวขวา','Flicker':'กะพริบ','Filled = black     ·     Empty = white     ·     0 to 4 = sensor number':'ทึบ = ดำ     ·     โปร่ง = ขาว     ·     0 ถึง 4 = หมายเลขเซนเซอร์','Compare the opening with two possible later readings':'เปรียบเทียบช่องทางกับค่าที่อาจอ่านได้ภายหลังสองแบบ',
+'Check mark':'ตรวจแถบ','Zero power':'กำลังศูนย์','List used':'ใช้รายการหมด','Next junction':'ทางแยกถัดไป','Advance':'เดินหน้า',
+'Original':'เดิม','Working':'รายการทำงาน','Look at the end':'ดูส่วนท้าย','After removal':'หลังลบ','The highlighted letters form the group to check.':'ตัวอักษรที่ไฮไลต์คือกลุ่มที่จะตรวจ','Shorter':'สั้นลง','Last three':'สามตัวท้าย','No rule':'ไม่มีกฎ','Replay':'วิ่งซ้ำ',
+'Slots 0 to 3':'ช่อง 0 ถึง 3','Index 4':'ตัวชี้ 4','The × marks a position outside the saved letters.':'× คือตำแหน่งที่อยู่นอกตัวอักษรที่บันทึกไว้','Read index 2':'อ่านตัวชี้ 2','Next index 3':'ตัวชี้ถัดไป 3','Current instruction stays R.':'คำสั่งปัจจุบันยังเป็น R',
+'Letter':'ตัวอักษร','Function':'ฟังก์ชัน','First movement':'การเคลื่อนที่แรก','Approach 400 ms':'เข้าใกล้ 400 ms','Forward 400 ms':'เดินหน้า 400 ms','Forward 800 ms':'เดินหน้า 800 ms',
+'Sensor':'เซนเซอร์','Position':'ตำแหน่ง','Score':'คะแนน','Line to the right':'เส้นอยู่ทางขวา','Steer toward the line':'เลี้ยวเข้าหาเส้น','A positive error means the tape is to the right':'ค่าคลาดเคลื่อนเป็นบวกหมายถึงเทปอยู่ทางขวา',
+'Error':'ค่าคลาดเคลื่อน','Previous error':'ค่าคลาดเคลื่อนก่อนหน้า','Change':'เปลี่ยนแปลง','Correction':'ค่าแก้','Wheel':'ล้อ','Base':'พื้นฐาน','Request':'คำขอ','Limited':'หลังจำกัด','Left':'ซ้าย','Right':'ขวา',
+'Surface':'พื้นผิว','Dark':'มืด','Between':'กลาง ๆ','Light':'สว่าง','Raw':'ค่าดิบ','Last position':'ตำแหน่งล่าสุด','Visible?':'มองเห็น?','Return':'คืนค่า','Remember':'จำไว้','Round':'รอบ','Average':'ค่าเฉลี่ย','True':'จริง','False':'เท็จ','Neither':'ไม่ใช่ทั้งคู่',
+'Start timer':'เริ่มจับเวลา','Below 300 ms':'ต่ำกว่า 300 ms','Repeat pid()':'ทำ pid() ซ้ำ','300 ms or more':'300 ms ขึ้นไป','Example serial output':'ตัวอย่างเอาต์พุตทาง Serial',
+'Power':'กำลัง','Direction A':'ทิศทาง A','Direction B':'ทิศทาง B','0 · left':'0 · ซ้าย','0 · right':'0 · ขวา','Left request':'คำขอซ้าย','Right request':'คำขอขวา','Result':'ผลลัพธ์','Stop':'หยุด','Send':'ส่ง','Left + right':'ซ้าย + ขวา','Wait':'รอ','Afterward':'หลังจากนั้น','Same command':'คำสั่งเดิม',
+'Board settings':'การตั้งค่าบอร์ด','Back':'กลับ','Keep':'เก็บไว้','Workshop':'เวิร์กช็อป','= straight':'= ตรงไป','= forward':'= เดินหน้า'}
+</script>
 <script>
 const sources={},vault=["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"]
 const $=id=>document.getElementById(id), icons={
@@ -105,29 +337,43 @@ book:'M12 6Q7 2 2 5V20Q7 17 12 20Q17 17 22 20V5Q17 2 12 6V20',chip:'M5 5h14v14H5
 time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
 map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
 route:'M5 6a2 2 0 1 1 0 .1M9 6h7a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h12M16 15l3 3-3 3',
-chev:'M15 5l-7 7 7 7',test:'M12 2l10 10-10 10L2 12zM12 9v3M12 15v.1',stop:'M5 5h14v14H5z'}
+chev:'M15 5l-7 7 7 7',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18',moon:'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5zM17 3v3M15.5 4.5h3',sun:'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8',test:'M12 2l10 10-10 10L2 12zM12 9v3M12 15v.1',stop:'M5 5h14v14H5z'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
+let lang=document.documentElement.lang=='th'?'th':'en'
+// T() translates an English UI string (with {0} placeholders); tr() looks up a key with its English fallback; ST() reads a step field in the current language.
+const T=(s,...a)=>{const r=lang=='th'&&Object.hasOwn(TH.p,s)?TH.p[s]:s;return a.length?String(r).replace(/\{(\d)\}/g,(_,i)=>a[i]):r}
+const tr=(key,en)=>lang=='th'&&Object.hasOwn(TH.p,key)?TH.p[key]:en
+const ST=(s,f)=>lang=='th'&&TH.steps[s.key]?.[{label:0,title:1,tip:2,body:3,caption:4}[f]]||s[f]
+// Thai vowel and tone marks take no width of their own, so leave them out when sizing flowchart text.
+const vlen=v=>[...String(v)].reduce((n,c)=>n+(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c)?0:/[\u0E00-\u0E7F]/.test(c)?1.15:1),0)
+const remember=(k,v)=>{try{localStorage.setItem('mazebot-'+k,v)}catch{}}
 const files=['Real_Arduino_Code.ino','Maze.ino','Sensors.ino','Motor_PID.ino']
 $('file').innerHTML=files.map(x=>'<option>'+x+'</option>').join('')
 const defs=`<defs>
 <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#d7dfec"/></pattern>
-<pattern id="rubber" width="15" height="6" patternUnits="userSpaceOnUse"><rect width="15" height="6" fill="#161e30"/><rect y="1" width="15" height="3" rx="1" fill="#3e485b"/></pattern>
-<linearGradient id="pcb" x2=".7" y2="1"><stop stop-color="#8b75ff"/><stop offset="1" stop-color="#4931c6"/></linearGradient>
-<filter id="shadow" x="-50%" width="200%" y="-50%" height="210%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#141d37" flood-opacity=".32"/></filter>
+<filter id="shadow" x="-50%" width="200%" y="-50%" height="210%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#3a1450" flood-opacity=".3"/></filter>
 </defs><rect x="-400" y="-300" width="1200" height="900" fill="none"/>`
 function label(x,y,t,size=14,color='#34415b'){return '<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Segoe UI,sans-serif" font-size="'+size+'" font-weight="600">'+t+'</text>'}
+// Purple mascot, redrawn from mascot_src/export_sprite.py (116 × 122 frame). PIL outlines sit inside the shape, so rects are inset by half the stroke.
+const mascotArt=[26,76].map(x=>`<rect x="${x-.35}" y="48.65" width="14.7" height="39.7" rx="5.4" fill="#301d38" stroke="#44264c" stroke-width="1.3"/><rect x="${x+1}" y="51" width="10" height="35" rx="4" fill="#4b3156"/><path d="${[54,61,68,75,82].map(y=>'M'+(x+1)+' '+y+'h10').join('')}" stroke="#7d5a8a" stroke-width="1.5"/>`).join('')+
+`<rect x="35" y="30" width="46" height="59" rx="11" fill="#3e2449" stroke="#3d2447" stroke-width="2"/>
+<rect x="36.65" y="27.65" width="42.7" height="57.7" rx="9.4" fill="#b58bc5" stroke="#f7cbe6" stroke-width="1.3"/>
+<rect x="40" y="28" width="36" height="53" rx="8" fill="#d4a8da"/>
+<path d="M42 38V72L46 77" fill="none" stroke="#f6d1ef" stroke-width="1.5"/><path d="M74 47V72L71 77" fill="none" stroke="#9768b0" stroke-width="1.5"/>
+<rect x="42.65" y="22.65" width="30.7" height="17.7" rx="4.4" fill="#392548" stroke="#ffc390" stroke-width="1.3"/>
+${[51,65].map(x=>`<circle cx="${x}" cy="31.1" r="2.1" fill="#ffdcb1"/><ellipse cx="${x-.345}" cy="29.78" rx=".5" ry=".53" fill="#fffce0"/>`).join('')}
+<circle cx="58" cy="61" r="13" fill="#5b3573" stroke="#f1c094" stroke-width="2"/><circle cx="58" cy="61" r="10.5" fill="#9c6abc" stroke="#ebafd5" stroke-width="1"/>
+<path d="M58 51L65 59L62 66L56 70L51 62L52 57Z" fill="#fda593"/><path d="M58 51L59 61L51 62L52 57Z" fill="#ffddb4"/><path d="M65 59L62 66L56 70L59 61Z" fill="#d76f9a"/><path d="M51 62L59 61L56 70Z" fill="#ed97c0"/>
+<path d="M57.1 53.6L57.9 56.03L59.15 56.8L57.9 57.5L57.1 60L56.3 57.5L55.05 56.8L56.3 56.03Z" fill="#fff6dd"/>
+<rect x="52" y="80" width="12" height="3" rx="1.5" fill="#fac09e"/>`
+// Top-down robot for the figures: the mascot drives with its visor forward and carries the five-sensor bar in front.
 function bot(x,y,bits,angle=0){
 return `<g transform="translate(${x} ${y}) rotate(${angle})" filter="url(#shadow)">
-<rect x="-41" y="5" width="82" height="109" rx="21" fill="#322780"/>
-<rect x="-41" y="2" width="82" height="108" rx="20" fill="url(#pcb)" stroke="#ae9fff" stroke-width="2"/>
-${[-1,1].map(s=>`<g transform="scale(${s} 1)"><rect x="37" y="36" width="19" height="54" rx="5" fill="url(#rubber)" stroke="#0d1625" stroke-width="2"/><path d="M30 18V42L22 50V75L31 84V97M25 18V39L17 47V79" fill="none" stroke="#b7abff"/><circle cx="26" cy="97" r="4" fill="#d5deeb" stroke="#352894"/><path d="M24 97h4" stroke="#64708b"/></g>`).join('')}
-<rect x="-22" y="32" width="44" height="56" rx="5" fill="#222a48" stroke="#b2a4ff"/>
-${Array.from({length:8},(_,i)=>[17,-17].map(x=>`<rect x="${x-2}" y="${37+i*6}" width="4" height="3" fill="#f8c56b"/>`).join('')).join('')}
-<rect x="-11" y="47" width="22" height="23" rx="3" fill="#10172a" stroke="#57647e"/><path d="M-6 61l6-6 6 6" stroke="white" fill="none" stroke-width="2.5"/>
-<rect x="-8" y="80" width="16" height="12" rx="2" fill="#bac6d7"/><circle cx="0" cy="39" r="3" fill="#38faba"/>
-<rect x="-61" y="-10" width="122" height="21" rx="6" fill="#252d46" stroke="#606b85"/>
-${[...bits].map((a,i)=>`<circle cx="${(i-2)*24}" r="7" fill="${a=='1'?'#24efbb':'#8590a5'}" stroke="#10172a" stroke-width="2"/><circle cx="${(i-2)*24}" r="3" fill="${a=='1'?'#d4fff6':'#515c72'}"/>`).join('')}</g>`
+<g transform="translate(0 7) scale(1.72) translate(-58 -22)">${mascotArt}</g>
+<rect x="-61" y="-10" width="122" height="21" rx="10" fill="#3e2449" stroke="#ffc390" stroke-width="2"/>
+${[...bits].map((a,i)=>`<circle cx="${(i-2)*24}" r="7" fill="${a=='1'?'#ff8cc6':'#7d5a8a'}" stroke="#241030" stroke-width="2"/><circle cx="${(i-2)*24}" r="3" fill="${a=='1'?'#fff6dd':'#4b3156'}"/>`).join('')}</g>`
 }
+
 const reduction={LBL:'F',LBF:'R',LBR:'B',FBL:'R',FBF:'B',FBR:'L',RBL:'B',RBF:'L',RBR:'F'}
 const setupGroups=[
  ['pins',1,8,'switch','Motor pins and switch','The board uses numbered electrical connections. Six of them control the two motors, and one listens to the switch.','Each wheel has one power signal and two direction signals. Pin 11 reads the start switch.','A definition gives a short name to a fixed number. PWM1 means pin 5 and PWM2 means pin 6.','Follow one wheel from its three signals to the motor driver.'],
@@ -199,14 +445,14 @@ motor:['Send signals to the wheels','The motor driver needs electrical signals. 
 
 for(const [key,a,b,m,...lesson] of setupGroups)lessons[key]=lesson
 function gate(c,f,maze){
- c.innerHTML='<form class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg><h3>'+(maze?'Maze code locked':'Source code locked')+'</h3>'+(maze?'Maze.ino needs its own password.':'A TA can unlock the main, sensor and motor files together.')+'<input type="password" required autocomplete="off" aria-label="Password" placeholder="'+(maze?'Maze':'TA')+' password"><button>Unlock '+(maze?'Maze.ino':'3 files')+'</button><div role="alert"></div>Explore the flowcharts and lessons while the code is locked.</form>'
+ c.innerHTML='<form class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg><h3>'+T(maze?'Maze code locked':'Source code locked')+'</h3>'+T(maze?'Maze.ino needs its own password.':'A TA can unlock the main, sensor and motor files together.')+'<input type="password" required autocomplete="off" aria-label="'+T('Password')+'" placeholder="'+T(maze?'Maze password':'TA password')+'"><button>'+T(maze?'Unlock Maze.ino':'Unlock 3 files')+'</button><div role="alert"></div>'+T('Explore the flowcharts and lessons while the code is locked.')+'</form>'
  const form=c.firstChild,input=form.querySelector('input'),status=form.querySelector('[role=alert]')
  
  form.onsubmit=async e=>{
  e.preventDefault()
  const version=lockVersion,btn=form.querySelector('button'),pw=input.value
- input.value='';btn.disabled=true;status.textContent='Checking…'
- if(!crypto.subtle){status.textContent='Open this file in a browser with Web Crypto support.';btn.disabled=false;return}
+ input.value='';btn.disabled=true;status.textContent=T('Checking…')
+ if(!crypto.subtle){status.textContent=T('Open this file in a browser with Web Crypto support.');btn.disabled=false;return}
  try{
  const data=Uint8Array.from(atob(vault[+maze]),v=>v.charCodeAt(0))
  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey'])
@@ -217,7 +463,7 @@ function gate(c,f,maze){
  Object.assign(sources,texts)
  for(const [k,note] of Object.entries(notes))lessons[k][3]=note
  source(f);renderLesson()
- }catch{if(version===lockVersion&&form.isConnected){status.textContent='Incorrect password. Try again.';btn.disabled=false;input.focus()}}
+ }catch{if(version===lockVersion&&form.isConnected){status.textContent=T('Incorrect password. Try again.');btn.disabled=false;input.focus()}}
  }
 }
 const unlocked=f=>Object.hasOwn(sources,files[f])
@@ -227,7 +473,7 @@ function lockAll(){
  lockVersion++;viewer='';$('reading').close();$('readingBody').replaceChildren();$('readingTitle').textContent=''
  for(let k in sources)delete sources[k]
  for(let k in lessons)lessons[k][3]=originalNotes[k]
- $('code').replaceChildren();$('codeHint').textContent='Choose a line to inspect its lesson'
+ $('code').replaceChildren();$('codeHint').textContent=T('Choose a line to inspect its lesson')
  renderLesson()
  
  source(chosen)
@@ -244,8 +490,8 @@ function source(f=$('follow').checked?sel.f:chosen,pick=0){
  const key=f+'-'+unlocked(f),changed=viewer!==key;viewer=key
  $('codeHint').hidden=!unlocked(f);c.classList.toggle('locked',!unlocked(f))
  if(!unlocked(f)){
-  $('range').textContent='Locked'
-  if(changed){gate(c,f,f==1);if(!globalThis.crypto?.subtle)c.querySelector('[role=alert]').textContent='Web Crypto unavailable. Use a browser that supports secure local files.'}
+  $('range').textContent=T('Locked')
+  if(changed){gate(c,f,f==1);if(!globalThis.crypto?.subtle)c.querySelector('[role=alert]').textContent=T('Web Crypto unavailable. Use a browser that supports secure local files.')}
   return
  }
  const active=sel.f===f
@@ -255,7 +501,7 @@ function source(f=$('follow').checked?sel.f:chosen,pick=0){
   for(const r of c.children){r.onclick=()=>fromLine(f,+r.dataset.n);r.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();r.click()}}}
  }
  const target=pick||(active?sel.a:0)
- $('range').textContent=pick?'L'+pick:active?'L'+sel.a+(sel.b==sel.a?'':'–'+sel.b):c.children.length+' lines'
+ $('range').textContent=pick?'L'+pick:active?'L'+sel.a+(sel.b==sel.a?'':'–'+sel.b):T('{0} lines',c.children.length)
  for(const r of c.children){let i=+r.dataset.n;r.classList.toggle('lit',active&&i>=sel.a&&i<=sel.b);r.classList.toggle('picked',pick==i)}
  if(target&&c.children[target-1]&&(pick||$('follow').checked||changed))c.scrollTop+=c.children[target-1].getBoundingClientRect().top-c.getBoundingClientRect().top-55
  else if(changed)c.scrollTop=0
@@ -268,10 +514,10 @@ function fromLine(f,line){
  if(!unlocked(f))return
  const x=sources[files[f]].split(/\r?\n/)[line-1]?.trim()
  const options=list.filter(s=>s.f===f&&s.a<=line&&line<=s.b).sort((a,b)=>(a.b-a.a)-(b.b-b.a))
- if(!x||/^(\/\/|\/\*|\*)/.test(x)||/^[{};\s]+$/.test(x)||!options.length){source(f,line);modal('Line '+line,'<p>This line is a comment, a structural line or has no separate lesson.</p>');return}
+ if(!x||/^(\/\/|\/\*|\*)/.test(x)||/^[{};\s]+$/.test(x)||!options.length){source(f,line);modal(T('Line {0}',line),'<p>'+T('This line is a comment, a structural line or has no separate lesson.')+'</p>');return}
  const s=options[0]
  choose(s.key);source(f,line);if(innerWidth<=1050)$('guide').scrollIntoView()
- $('codeHint').innerHTML=options.length>1?'Steps on line '+line+' '+options.map(t=>btn(t.key,num(idx(t))+' · '+esc(t.title))).join(''):'Choose another line to see its explanation'
+ $('codeHint').innerHTML=options.length>1?T('Steps on line {0}',line)+' '+options.map(t=>btn(t.key,num(idx(t))+' · '+esc(ST(t,'title')))).join(''):T('Choose another line to see its explanation')
 }
 
 function uniqueSVG(s){const prefix='fig'+(++svgId)+'-';return s.replace(/(id="|url\(#)(tip|grid|rubber|pcb|shadow)\b/g,(_,lead,name)=>lead+prefix+name)}
@@ -469,58 +715,59 @@ for(let w of [false,true]){
  end(k+'T',l,'Return true','The test passes','threshold','The reading is '+(w?'greater':'less')+' than 400.','The calling function receives true and continues its decision.','threshold')
  end(k+'F',l,'Return false','The test fails','threshold','The reading does not pass this comparison.','Because exactly 400 is neither black nor white, failing one color test does not prove the opposite color.','threshold')
 }
-const plum='#6945df',ink='#27324c',mint='#008773',muted='#596484'
-const textAt=(x,y,t,size=17,c=ink,w=650)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+w+'" fill="'+c+'">'+esc(t)+'</text>'
-const path=(d,c=ink,w=17,extra='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>'
-const rr=(x,y,w,h,c,r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>'
+const plum='var(--accent)',ink='var(--ink)',mint='var(--mint)',muted='var(--muted)',rust='var(--rust)',track='var(--track)',card='var(--card)',trail='var(--trail)',trail2='var(--trail2)'
+// Colours go in style attributes so the theme variables apply inside SVG. Text passes through T(), which leaves code tokens and numbers unchanged.
+const textAt=(x,y,t,size=17,c=ink,w=650)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+w+'" style="fill:'+c+'">'+esc(T(t))+'</text>'
+const path=(d,c=track,w=17,extra='')=>'<path d="'+d+'" fill="none" style="stroke:'+c+'" stroke-width="'+w+'" '+extra+'/>'
+const rr=(x,y,w,h,c,r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" style="fill:'+c+'" rx="'+r+'"/>'
 const robot=(x,y,angle=0,scale=.72,bits='00100')=>'<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+scale+')">'+bot(0,-63,bits)+'</g>'
-const tipArrow=(x,y,rot=0,c=plum)=>'<path d="M-9 -9L0 0L-9 9" transform="translate('+x+' '+y+') rotate('+rot+')" stroke="'+c+'" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+const tipArrow=(x,y,rot=0,c=plum)=>'<path d="M-9 -9L0 0L-9 9" transform="translate('+x+' '+y+') rotate('+rot+')" style="stroke:'+c+'" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
 const arrow=(x,y,x2,c=plum)=>path('M'+x+' '+y+'H'+x2,c,4)+tipArrow(x2,y,0,c)
-const svgFig=(s,h,title)=>uniqueSVG('<svg role="img" class="fig" aria-label="'+esc(title)+'" viewBox="0 0 660 '+h+'">'+defs+s+'</svg>')
+const svgFig=(s,h,title,cls='')=>uniqueSVG('<svg role="img" class="fig '+cls+'" aria-label="'+esc(title)+'" viewBox="0 0 660 '+h+'">'+defs+s+'</svg>')
 function cells(str,hot=-1,count=1){
  return '<div class="cells">'+[...str].map((c,i)=>'<b class="'+(i>=hot&&i<hot+count&&hot>=0?'focusCell':'')+'">'+esc(c)+'</b>').join('')+'</div>'
 }
 function rules(){
  const groups=[['LBL','LBS','LBR'],['SBL','SBS','RBL'],['SBR','RBS','RBR']]
  // Use the workshop spelling for straight in the table and the stored spelling in the worked example.
- return '<div class="key"><b>L</b> Left <b>B</b> Back <b>R</b> Right <b>S</b> Straight</div><div class="ruleGrid">'+groups.map(g=>'<table class="ruleTable"><thead><tr><th>Last three</th><th>Keep</th></tr></thead><tbody>'+g.map(x=>'<tr><th scope="row">'+x+'</th><td>'+reduction[x.replaceAll('S','F')].replace('F','S')+'</td></tr>').join('')+'</tbody></table>').join('')+'</div><div class="alias">Workshop <b>S</b> = straight &nbsp; · &nbsp; Arduino <b>F</b> = forward</div>'
+ return '<div class="key"><b>L</b> '+T('Left')+' <b>B</b> '+T('Back')+' <b>R</b> '+T('Right')+' <b>S</b> '+T('Straight')+'</div><div class="ruleGrid">'+groups.map(g=>'<table class="ruleTable"><thead><tr><th>'+T('Last three')+'</th><th>'+T('Keep')+'</th></tr></thead><tbody>'+g.map(x=>'<tr><th scope="row">'+x+'</th><td>'+reduction[x.replaceAll('S','F')].replace('F','S')+'</td></tr>').join('')+'</tbody></table>').join('')+'</div><div class="alias">'+T('Workshop')+' <b>S</b> '+T('= straight')+' &nbsp; · &nbsp; Arduino <b>F</b> '+T('= forward')+'</div>'
 }
 function detour(){return svgFig(
- path('M205 154V21 M57 87H205 M500 154V21 M352 87H500',ink,23)+
- path('M200 153V93H59V81H210V24','#ba9cff',5)+tipArrow(126,93,180,'#ba9cff')+tipArrow(164,81,0,'#ba9cff')+tipArrow(210,23,-90,'#ba9cff')+
+ path('M205 154V21 M57 87H205 M500 154V21 M352 87H500',track,23)+
+ path('M200 153V93H59V81H210V24',trail,5)+tipArrow(126,93,180,trail)+tipArrow(164,81,0,trail)+tipArrow(210,23,-90,trail)+
  textAt(52,61,'B',16,plum)+textAt(172,120,'L',16,plum)+textAt(175,66,'L',16,plum)+
- arrow(275,85,326)+path('M500 154V23','#3de2bc',6)+tipArrow(500,23,-90,'#3de2bc')+
- textAt(535,86,'S',18,mint)+textAt(145,180,'L → B → L',18,plum)+textAt(468,180,'Straight · store F',18,mint),195,'Start at the bottom. Left, back and left arrive at the same exit as going straight.')}
+ arrow(275,85,326)+path('M500 154V23',trail2,6)+tipArrow(500,23,-90,trail2)+
+ textAt(535,86,'S',18,mint)+textAt(145,180,'L → B → L',18,plum)+textAt(468,180,'Straight · store F',18,mint),195,T('Start at the bottom. Left, back and left arrive at the same exit as going straight.'))}
 function overview(){return svgFig(
- rr(10,10,204,236,'#edeaff',15)+rr(226,10,208,236,'#f1effe',15)+rr(446,10,204,236,'#e0f6f2',15)+
+ rr(10,10,204,236,'var(--fig-a)',15)+rr(226,10,208,236,'var(--fig-b)',15)+rr(446,10,204,236,'var(--fig-mint)',15)+
  textAt(112,43,'1   Explore',19,plum)+textAt(330,43,'2   Simplify',19,plum)+textAt(548,43,'3   Replay',19,mint)+
- path('M122 192V71H184 M42 118H122 M558 192V71H620 M478 118H558',ink,17)+
- path('M122 192V118H47','#b89dff',6)+robot(79,118,-90,.48,'00100')+
- path('M558 192V71H620','#3be8c0',6)+robot(558,132,0,.48)+
+ path('M122 192V71H184 M42 118H122 M558 192V71H620 M478 118H558',track,17)+
+ path('M122 192V118H47',trail,6)+robot(79,118,-90,.48,'00100')+
+ path('M558 192V71H620',trail2,6)+robot(558,132,0,.48)+
  textAt(112,224,'Find the turns',16)+textAt(548,224,'Skip the detour',16)+
- [0,1,2].map(i=>rr(259+i*50,70,42,44,'#fff')+textAt(280+i*50,99,'LBL'[i],22,plum)).join('')+
- path('M330 127V146',plum,3)+tipArrow(330,146,90)+rr(309,158,42,40,plum)+textAt(330,185,'F',22,'white')+textAt(330,224,'One move instead',16),256,'Explore a branch, reduce LBL to F and take the straight path on replay.')}
+ [0,1,2].map(i=>rr(259+i*50,70,42,44,card)+textAt(280+i*50,99,'LBL'[i],22,plum)).join('')+
+ path('M330 127V146',plum,3)+tipArrow(330,146,90)+rr(309,158,42,40,plum)+textAt(330,185,'F',22,'#fff')+textAt(330,224,'One move instead',16),256,T('Explore a branch, reduce LBL to F and take the straight path on replay.'),'overview')}
 function sensor(d){
  const bits={L:'11100',R:'00111',X:'11111',B:'00000',F:'00100'}[d]
  return svgFig(path('M160 232V'+(d=='B'?105:18))+
- (d=='L'?path('M160 78H35'):d=='R'?path('M160 78H285'):d=='X'?rr(79,46,162,66,ink,4):'')+
+ (d=='L'?path('M160 78H35'):d=='R'?path('M160 78H285'):d=='X'?rr(79,46,162,66,track,4):'')+
  robot(160,141,0,1,bits)+
- path('M225 78H300V102H336','#8171bc',2,'stroke-dasharray="5 5"')+
- textAt(475,46,'Front sensor row',18)+[...bits].map((v,i)=>rr(336+i*58,65,52,89,v=='1'?'#dfd6ff':'white',9)+textAt(362+i*58,88,'S'+i,16)+
- '<circle cx="'+(362+i*58)+'" cy="111" r="10" stroke="#818ba4" fill="'+(v=='1'?ink:'white')+'"/>'+textAt(362+i*58,143,v=='1'?'Black':'White',13)).join('')+
- textAt(477,189,'Robot’s left  →  Robot’s right',16,muted),220,'Example sensor pattern '+bits+', where one means black')}
+ path('M225 78H300V102H336',muted,2,'stroke-dasharray="5 5"')+
+ textAt(475,46,'Front sensor row',18)+[...bits].map((v,i)=>rr(336+i*58,65,52,89,v=='1'?'var(--fig-a)':card,9)+textAt(362+i*58,88,'S'+i,16)+
+ '<circle cx="'+(362+i*58)+'" cy="111" r="10" style="stroke:'+muted+';fill:'+(v=='1'?track:card)+'"/>'+textAt(362+i*58,143,v=='1'?'Black':'White',13)).join('')+
+ textAt(477,189,'Robot’s left  →  Robot’s right',16,muted),220,T('Example sensor pattern {0}, where one means black',bits))}
 function turn(d){
  let v=d=='L'?-1:1
- return svgFig(path('M154 217V'+(d=='B'?100:d=='F'?12:62)+(d=='L'?'H30':d=='R'?'H280':''),ink,20)+robot(154,137,0,.88,d=='L'?'11100':d=='R'?'00111':d=='B'?'00000':'00100')+
- (d=='B'?path('M93 102C43 8 257 8 225 112',plum,5)+tipArrow(225,112,106):d=='F'?path('M154 69V17','#49edc5',5)+tipArrow(154,17,-90,'#49edc5'):path('M154 79V62H'+(154+v*108),'#ba9aff',5)+tipArrow(154+v*108,62,v==1?0:180,'#ba9aff'))+
+ return svgFig(path('M154 217V'+(d=='B'?100:d=='F'?12:62)+(d=='L'?'H30':d=='R'?'H280':''),track,20)+robot(154,137,0,.88,d=='L'?'11100':d=='R'?'00111':d=='B'?'00000':'00100')+
+ (d=='B'?path('M93 102C43 8 257 8 225 112',plum,5)+tipArrow(225,112,106):d=='F'?path('M154 69V17',trail2,5)+tipArrow(154,17,-90,trail2):path('M154 79V62H'+(154+v*108),trail,5)+tipArrow(154+v*108,62,v==1?0:180,trail))+
  textAt(461,48,d=='F'?'Drive forward':'During the pivot',20)+[0,1].map(i=>{
  let rev=d!='F'&&(d=='R'?i==1:i==0)
- return rr(332+i*137,67,125,109,'white')+textAt(395+i*137,93,i?'Right wheel':'Left wheel',16)+textAt(395+i*137,130,rev?'↓':'↑',33,rev?plum:mint)+textAt(395+i*137,161,rev?'Reverse':'Forward',15,rev?plum:mint)}).join(''),212,'Wheel directions for '+d)}
+ return rr(332+i*137,67,125,109,card)+textAt(395+i*137,93,i?'Right wheel':'Left wheel',16)+textAt(395+i*137,130,rev?'↓':'↑',33,rev?plum:mint)+textAt(395+i*137,161,rev?'Reverse':'Forward',15,rev?plum:mint)}).join(''),212,T('Wheel directions for {0}',d))}
 function labels(items){
- return '<div class="sequence">'+items.map(([title,val],i)=>'<div><span>'+esc(title)+'</span><b>'+esc(val)+'</b></div>').join('')+'</div>'
+ return '<div class="sequence">'+items.map(([title,val],i)=>'<div><span>'+esc(T(title))+'</span><b>'+esc(T(val))+'</b></div>').join('')+'</div>'
 }
-function rowRoute(t,str,p=-1,n=1){return '<div class="route"><span>'+t+'</span>'+cells(str,p,n)+'</div>'}
-function matrix(headers,rows){return '<div class="numwrap"><table class="numbers"><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+function rowRoute(t,str,p=-1,n=1){return '<div class="route"><span>'+T(t)+'</span>'+cells(str,p,n)+'</div>'}
+function matrix(headers,rows){return '<div class="numwrap"><table class="numbers"><tr>'+headers.map(x=>'<th>'+T(x)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+T(x)+'</td>').join('')+'</tr>').join('')+'</table></div>'}
 function figure(s){
  const [fig,d]=s.fig.split(':')
  switch(fig){
@@ -534,34 +781,34 @@ function figure(s){
  case 'wait':return labels([['Start','HIGH'],['Delay','500 ms'],['Continue',s.key=='wait'?'scanMaze()':'runMazePATH()']])
  case 'pins':return matrix(['Connection','Power / input','Direction pins'],[['Left motor','D5','D2 · D3'],['Right motor','D6','D4 · D7'],['Switch','D11','—'],['Sensors','A0 to A4','—']])
  case 'gains':return labels([['Base power','100'],['Kp · distance','0.15'],['Kd · change','0.4']])
- case 'save':return rowRoute('Before','LB···')+rowRoute('Store '+d,'LB'+d+'··',2)+'<small>Slots start at 0. This example writes to slot 2.</small>'
+ case 'save':return rowRoute('Before','LB···')+rowRoute(T('Store {0}',d),'LB'+d+'··',2)+'<small>'+T('Slots start at 0. This example writes to slot 2.')+'</small>'
  case 'capacity':return labels([['First slot','0'],['Last slot','99'],['100 used','Ignore next letter']])
  case 'wide':case 'ahead':case 'confirm':case 'confirmR':{
   let wide=fig=='wide',ahead=fig=='ahead',first=wide?'11111':fig=='confirm'?'11100':'00111'
-  let chips=(x,y,str)=>[...str].map((v,i)=>'<circle cx="'+(x+36*i)+'" cy="'+y+'" r="13" stroke="#949aba" stroke-width="1.6" fill="'+(v==1?ink:'white')+'"/>'+textAt(x+36*i,y+5,i,13,v==1?'white':muted)).join('')
-  return svgFig(textAt(116,56,'First look')+chips(44,98,first)+arrow(225,98,302)+textAt(264,76,wide||ahead?'200 ms':'5 ms',15,plum)+textAt(484,28,'Two possible readings')+chips(343,70,wide?first:ahead?'00100':first)+chips(343,128,wide?'00100':ahead?'00000':'00100')+textAt(571,75,wide?'Finish':ahead?'Straight':'Confirmed',16,mint)+textAt(571,133,wide?'Crossing':ahead?'Right turn':'Flicker',16,plum)+textAt(330,177,'Filled = black     ·     Empty = white     ·     0 to 4 = sensor number',15,muted),198,'Compare the opening with two possible later readings')
+  let chips=(x,y,str)=>[...str].map((v,i)=>'<circle cx="'+(x+36*i)+'" cy="'+y+'" r="13" stroke-width="1.6" style="stroke:'+muted+';fill:'+(v==1?track:card)+'"/>'+textAt(x+36*i,y+5,i,13,v==1?'#fff':muted)).join('')
+  return svgFig(textAt(116,56,'First look')+chips(44,98,first)+arrow(225,98,302)+textAt(264,76,wide||ahead?'200 ms':'5 ms',15,plum)+textAt(484,28,'Two possible readings')+chips(343,70,wide?first:ahead?'00100':first)+chips(343,128,wide?'00100':ahead?'00000':'00100')+textAt(571,75,wide?'Finish':ahead?'Straight':'Confirmed',16,mint)+textAt(571,133,wide?'Crossing':ahead?'Right turn':'Flicker',16,plum)+textAt(330,177,'Filled = black     ·     Empty = white     ·     0 to 4 = sensor number',15,muted),198,T('Compare the opening with two possible later readings'))
  }
  case 'finish':return labels([['Check mark','200 ms'],['Drive forward','600 ms'],['Zero power','1,000 ms']])
  case 'finishReplay':return labels([['List used','Next junction'],['Advance','200 ms'],['Zero power','1,000 ms']])
  case 'memory':return rowRoute('Original','LBLFRR',0)+rowRoute('Working','······')
  case 'copy':return rowRoute('Original','LBLFRR',2)+rowRoute('Working','LBL···',2)
- case 'window':return rowRoute('Look at the end','FLBL',1,3)+(s.key=='shrink'?rowRoute('After removal','F···'):'<small>The highlighted letters form the group to check.</small>')
+ case 'window':return rowRoute('Look at the end','FLBL',1,3)+(s.key=='shrink'?rowRoute('After removal','F···'):'<small>'+T('The highlighted letters form the group to check.')+'</small>')
  case 'replace':return rowRoute('Original','LBLFRR',0,3)+rowRoute('Shorter','FFRR',0)+detour()
  case 'skip':return rowRoute('Last three','FFR',0,3)+rowRoute('No rule','FFR')
  case 'replay':return rowRoute('Original','LBLFRR',0,3)+rowRoute('Replay','FFRR',0)+detour()
- case 'used':return rowRoute('Slots 0 to 3','FFRR')+rowRoute('Index 4','FFRR×',4)+'<small>The × marks a position outside the saved letters.</small>'
- case 'take':return rowRoute('Read index 2','FFRR',2)+rowRoute('Next index 3','FFRR',3)+'<small>Current instruction stays R.</small>'
+ case 'used':return rowRoute('Slots 0 to 3','FFRR')+rowRoute('Index 4','FFRR×',4)+'<small>'+T('The × marks a position outside the saved letters.')+'</small>'
+ case 'take':return rowRoute('Read index 2','FFRR',2)+rowRoute('Next index 3','FFRR',3)+'<small>'+T('Current instruction stays R.')+'</small>'
  case 'dispatch':return matrix(['Letter','Function','First movement'],[['L','LL()','Approach 400 ms'],['F','FF()','Forward 400 ms'],['R','RR()','Approach 400 ms'],['B','Uturn()','Forward 800 ms']])
  case 'weights':return matrix(['Sensor','S0','S1','S2','S3','S4'],[['Position',0,1000,2000,3000,4000],['Score',0,0,600,400,0]])+'<div class="sum"> (600 × 2,000 + 400 × 3,000) ÷ 1,000 = <b>2,400</b></div>'
- case 'line':return svgFig(path('M182 218V10',ink,19)+robot(160,140,0,.97,'00010')+textAt(448,46,'Line to the right',20)+textAt(448,85,'2,400 − 2,000 = +400',20,plum)+textAt(448,121,'Steer toward the line',17)+path('M396 176V155H502',plum,5)+tipArrow(502,155),210,'A positive error means the tape is to the right')
- case 'pd':return labels([['Error','2,400 − 2,000'],['P','0.15 × 400 = 60'],['D','0.4 × 100 = 40']])+'<div class="sum">Previous error 300 &nbsp; · &nbsp; Change +100 &nbsp; · &nbsp; Correction <b>+100</b></div>'
+ case 'line':return svgFig(path('M182 218V10',track,19)+robot(160,140,0,.97,'00010')+textAt(448,46,'Line to the right',20)+textAt(448,85,'2,400 − 2,000 = +400',20,plum)+textAt(448,121,'Steer toward the line',17)+path('M396 176V155H502',plum,5)+tipArrow(502,155),210,T('A positive error means the tape is to the right'))
+ case 'pd':return labels([['Error','2,400 − 2,000'],['P','0.15 × 400 = 60'],['D','0.4 × 100 = 40']])+'<div class="sum">'+T('Previous error')+' 300 &nbsp; · &nbsp; '+T('Change')+' +100 &nbsp; · &nbsp; '+T('Correction')+' <b>+100</b></div>'
  case 'power':return matrix(['Wheel','Base','Change','Request','Limited'],[['Left',100,'+100',200,100],['Right',100,'−100',0,0]])
  case 'scale':return matrix(['Surface','Dark','Between','Light'],[['Raw',300,450,600],['Score',1000,500,0]])
  case 'lost':return matrix(['Last position','Visible?','Return','Remember'],[[1999,'No',0,1999],[2000,'No',4000,2000]])
  case 'sample':return matrix(['Round','S0','S1','S2','S3','S4'],[[1,600,550,390,575,600],[2,600,550,400,575,600],[3,600,550,410,575,600],[4,600,550,400,575,600],['Average',600,550,400,575,600]])
  case 'threshold':return matrix(['Raw','b()','w()','Surface'],[[399,'True','False','Black'],[400,'False','False','Neither'],[401,'False','True','White']])
  case 'timed':return labels([['0 ms','Start timer'],['Below 300 ms','Repeat pid()'],['300 ms or more','Zero power']])
- case 'debug':case 'debugLine':return '<small>Example serial output</small><pre>'+(fig=='debug'?'600,\t550,\t300,\t550,\t600,\t\n600,\t552,\t302,\t548,\t600,\t':'0\t0\t0\t0\t0\t2000\n0\t0\t1000\t0\t0\t2400')+'</pre>'
+ case 'debug':case 'debugLine':return '<small>'+T('Example serial output')+'</small><pre>'+(fig=='debug'?'600,\t550,\t300,\t550,\t600,\t\n600,\t552,\t302,\t548,\t600,\t':'0\t0\t0\t0\t0\t2000\n0\t0\t1000\t0\t0\t2400')+'</pre>'
  case 'motor':return matrix(['Power','Direction A','Direction B','PWM'],[['+50','HIGH','LOW',127],['−50','LOW','HIGH',127],['0 · left','HIGH','HIGH',255],['0 · right','HIGH','HIGH',0]])
  case 'stop':return labels([['Left request','0'],['Right request','0'],['Result','Stop']])
  case 'move':return labels([['Send','Left + right'],['Wait','200 ms'],['Afterward','Same command']])
@@ -573,26 +820,28 @@ const nav=document.querySelector('nav'),flow=$('flow'),code=$('source')
 icons.book='M12 6Q7 2 2 5V20Q7 17 12 20Q17 17 22 20V5Q17 2 12 6V20'
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
 const btn=(k,label,cls='')=>'<button class="'+cls+'" data-step="'+k+'">'+label+'</button>'
-nav.innerHTML=chapters.map((title,i)=>'<button onclick="chapter('+i+')">'+icon(['flow','map','route','reset','test','chip','focus'][i])+title+'</button>').join('')
+function buildNav(){nav.innerHTML=chapters.map((title,i)=>'<button onclick="chapter('+i+')">'+icon(['flow','map','route','reset','test','chip','focus'][i])+T(title)+'</button>').join('')}
+buildNav()
+document.querySelector('.logo').innerHTML='<svg viewBox="21 17 74 76" aria-hidden="true">'+mascotArt+'</svg>'
 const list=groups.flat().flatMap(name=>funcs[name].steps)
-const range=s=>(s.a===s.b?'Line '+s.a:'Lines '+s.a+'–'+s.b)
+const range=s=>(s.a===s.b?T('Line {0}',s.a):T('Lines {0}–{1}',s.a,s.b))
 const lineRef=s=>files[s.f]+' · '+range(s)
 const num=i=>String(i+1).padStart(2,'0')
 const idx=s=>funcs[s.fn].steps.indexOf(s)
 const byName=name=>funcs[name].steps[0]
 const shortNames={checkSW:'Check again',pause:'Check again',dead:'All white?',isLeft:'Check left',isRight:'Check right',crossLeft:'Crossing',pid:'Steer',rightTurn:'Turn right',cycle:'New pass',finish:'Shorten route',returnAdd:'Return',returnShort:'Return',nextInput:'Next letter',skip:'Keep letters',more:'More letters?',again:'Steer',take:'Read letter',runCycle:'New pass',mean:'Use average',timeStop:'Stop',timeLeft:'Time left?',blackF:'Return false',whiteF:'Return false'}
-function targetName(k){return shortNames[k]||all[k].label.split('|')[0]}
+function targetName(k){return (lang=='th'?TH.short[k]:shortNames[k])||ST(all[k],'label').split('|')[0]}
 function draw(name){
  const steps=funcs[name].steps,split=steps.some(s=>s.yes||s.jump),cx=split?156:240
  let svg='',y=20
- const line=(x1,y1,x2,y2)=>path('M'+x1+' '+y1+'L'+x2+' '+y2,'#7f8aa6',2.1)+
-  (x1===x2?'<path d="M'+x2+' '+y2+'l-5 -8h10Z" fill="#7f8aa6"/>':'<path d="M'+x2+' '+y2+'l-8 -5v10Z" fill="#7f8aa6"/>')
+ const line=(x1,y1,x2,y2)=>path('M'+x1+' '+y1+'L'+x2+' '+y2,'var(--edge)',2.1)+
+  (x1===x2?'<path d="M'+x2+' '+y2+'l-5 -8h10Z" style="fill:var(--edge)"/>':'<path d="M'+x2+' '+y2+'l-8 -5v10Z" style="fill:var(--edge)"/>')
  function linkGroup(k,label,html,cls){return '<g role="button" tabindex="0" data-step="'+k+'" class="'+cls+'" aria-label="'+esc(label)+'">'+html+'</g>'}
  function drawText(x,y,t,sz,color=ink){
-  const rows=t.split('|');return rows.map((v,i)=>textAt(x,y+5+(i-(rows.length-1)/2)*20,v,Math.min(sz,395/(Math.max(1,v.length))*1.08),color)).join('')
+  const rows=t.split('|');return rows.map((v,i)=>textAt(x,y+5+(i-(rows.length-1)/2)*20,v,Math.min(sz,395/(Math.max(1,vlen(v)))*1.08),color)).join('')
  }
  for(let i=0;i<steps.length;i++){
-  const s=steps[i],q=!!s.yes,terminal=['start','end'].includes(s.kind),height=q?106:s.label.includes('|')?62:49,mid=y+height/2
+  const s=steps[i],lbl=ST(s,'label'),q=!!s.yes,terminal=['start','end'].includes(s.kind),height=q?106:lbl.includes('|')?62:49,mid=y+height/2
   const normal=steps[i+1]?.key,yesNext=q&&s.yes===normal
   let side=q?(yesNext?s.no:s.yes):s.jump
   let toNext=!s.jump&&s.kind!='end'&&normal
@@ -600,28 +849,28 @@ function draw(name){
   const width=q?274:terminal?265:251
   let shape=q?'<path class="shape" d="M'+cx+' '+y+'l137 53 -137 53 -137 -53Z"/>':'<rect class="shape" x="'+(cx-width/2)+'" y="'+y+'" rx="'+(terminal?height/2:9)+'" width="'+width+'" height="'+height+'"/>'
   const chipX=q?cx-126:cx-width/2+4,chipY=q?y+3:mid-13
-  svg+=linkGroup(s.key,'Step '+(i+1)+'. '+s.label.replaceAll('|',' '),shape+
-   rr(chipX,chipY,30,25,'#ffffffcc',9)+textAt(chipX+15,chipY+17,num(i),13,muted)+
-   drawText(cx+(q?0:11),mid,s.label,q?16:(s.key=='short'||s.key=='finish'?15:17)), 'block '+s.kind+(s==sel?' selected':''))
+  svg+=linkGroup(s.key,T('Step {0}. {1}',i+1,lbl.replaceAll('|',' ')),shape+
+   rr(chipX,chipY,30,25,'var(--chip)',9)+textAt(chipX+15,chipY+17,num(i),13,muted)+
+   drawText(cx+(q?0:11),mid,lbl,q?16:(s.key=='short'||s.key=='finish'?15:17)), 'block '+s.kind+(s==sel?' selected':''))
   if(side){
-   const tx=idx(all[side]),caption=targetName(side)
+   const to=idx(all[side]),caption=targetName(side)
    const action=q?(yesNext?'No':'Yes'):'Go'
-   svg+=line(cx+width/2,mid,339,mid)+textAt(314,mid-8,action,14,action=='No'?'#a44b29':plum)
-   let words=caption.length>16?caption.replace(/ (?!.* )/,'|'):caption
+   svg+=line(cx+width/2,mid,339,mid)+textAt(314,mid-8,action,14,action=='No'?rust:plum)
+   let words=vlen(caption)>16?caption.replace(/ (?!.* )/,'|'):caption
    let tall=words.includes('|')
-   svg+=linkGroup(side,'Go to step '+(tx+1)+'. '+caption,'<rect class="goto" x="340" y="'+(mid-(tall?37:27))+'" width="136" height="'+(tall?74:54)+'" rx="10"/>'+
-   textAt(408,mid-(tall?16:5),(tx<=i?'↶ ':'→ ')+'Step '+num(tx),14,plum)+drawText(408,mid+10,words,Math.min(14,220/Math.max(...words.split('|').map(v=>v.length))),ink),'side')
+   svg+=linkGroup(side,T('Go to step {0}. {1}',to+1,caption),'<rect class="goto" x="340" y="'+(mid-(tall?37:27))+'" width="136" height="'+(tall?74:54)+'" rx="10"/>'+
+   textAt(408,mid-(tall?16:5),(to<=i?'↶ ':'→ ')+T('Step {0}',num(to)),14,plum)+drawText(408,mid+10,words,Math.min(14,220/Math.max(...words.split('|').map(vlen))),ink),'side')
   }
   y+=height
   if(toNext){const gap=q?40:29;svg+=line(cx,y,cx,y+gap-2)
-    if(q)svg+=textAt(cx+25,y+23,yesNext?'Yes':'No',14,yesNext?mint:'#a44b29')
+    if(q)svg+=textAt(cx+25,y+23,yesNext?'Yes':'No',14,yesNext?mint:rust)
     y+=gap
   }else if(normal){
     const from=steps.filter(t=>[t.jump,t.no,t.yes].includes(normal)).map(t=>num(idx(t)))
-    svg+=path('M20 '+(y+27)+'H470','#d9deee',1.3,'stroke-dasharray="4 5"')+rr(cx-78,y+14,156,25,'#f3f5fb')+textAt(cx,y+31,'From step '+from.join(' / '),14,muted);y+=54
+    svg+=path('M20 '+(y+27)+'H470','var(--border-2)',1.3,'stroke-dasharray="4 5"')+rr(cx-78,y+14,156,25,'var(--surface-2)')+textAt(cx,y+31,T('From step {0}',from.join(' / ')),14,muted);y+=54
   }
  }
- return '<svg class="chart" aria-label="'+name+' flowchart" viewBox="0 0 490 '+(y+18)+'">'+svg+'</svg>'
+ return '<svg class="chart" aria-label="'+esc(T('{0} flowchart',T(name)))+'" viewBox="0 0 490 '+(y+18)+'">'+svg+'</svg>'
 }
 function center(){
  const el=flow.querySelector('.selected');if(!el)return
@@ -635,7 +884,7 @@ function choose(k,remember=true){
  sel=s
  if(s.fn!=openFn){
   openFn=s.fn;flow.innerHTML=draw(openFn);flow.scrollTop=0
-  $('function').innerHTML=groups[s.ch].map(x=>'<option>'+x+'</option>').join('')
+  $('function').innerHTML=groups[s.ch].map(x=>'<option value="'+x+'">'+T(x)+'</option>').join('')
   $('function').value=s.fn
   $('function').disabled=groups[s.ch].length==1
   Array.from(nav.children).forEach((b,j)=>{b.classList.toggle('active',j==s.ch);b.setAttribute('aria-pressed',j==s.ch)})
@@ -643,31 +892,31 @@ function choose(k,remember=true){
  }
  flow.querySelectorAll('.block').forEach(g=>{g.classList.toggle('selected',g.dataset.step==k);g.setAttribute('aria-current',g.dataset.step==k?'step':'false')})
  center()
- $('codeHint').textContent='Choose a line to see its explanation';renderLesson();source();$('lesson').scrollTop=0
+ $('codeHint').textContent=T('Choose a line to see its explanation');renderLesson();source();$('lesson').scrollTop=0
  const i=list.indexOf(s),next=list[i+1]
  $('back').disabled=!historySteps.length&&!i
  $('backTo').hidden=!stack.length
- $('next').textContent=next?(next.ch!=s.ch?'Next chapter →':next.fn!=s.fn?'Next function →':'Next block →'):'Overview ↑'
+ $('next').textContent=T(next?(next.ch!=s.ch?'Next chapter →':next.fn!=s.fn?'Next function →':'Next block →'):'Overview ↑')
  $('next').onclick=()=>{stack=[];choose(next?next.key:'start');if(innerWidth<=760)$(next&&next.fn==s.fn?'guide':'chart').scrollIntoView()}
  $('backTo').onclick=()=>{let dest=stack.pop();if(dest)choose(dest)}
  $('back').onclick=()=>{stack=[];choose(historySteps.pop()||list[i-1]?.key,false);if(innerWidth<=760)$('guide').scrollIntoView()}
 }
 function renderLesson(){
  const s=sel,f=funcs[s.fn],i=idx(s)
- $('step').textContent='Step '+(i+1)+' of '+f.steps.length
- const old=lessons[s.old],note=unlocked(s.f)&&old?old[3]:''
+ $('step').textContent=T('Step {0} of {1}',i+1,f.steps.length)
+ // Thai notes replace only the built-in board-setting notes. Notes unlocked from the vault stay as written.
+ const old=lessons[s.old],note=unlocked(s.f)&&old?(lang=='th'&&old[3]===originalNotes[s.old]&&TH.notes[s.old]||old[3]):''
  let following=''
- if(s.yes)following='<div class="branches">'+[s.yes,s.no].map((k,i)=>btn(k,'<b>'+(i?'No':'Yes')+'</b><span>'+esc(all[k].title)+'</span><strong>→ '+num(idx(all[k]))+'</strong>')).join('')+'</div>'
- else if(s.jump)following='<div class="links">'+btn(s.jump,s.caption+' → Step '+num(idx(all[s.jump])))+'</div>'
- if(s.call)following+='<div class="links"><button class="call" onclick="visit()">'+icon('flow')+'See '+s.call+' flowchart →</button></div>'
+ if(s.yes)following='<div class="branches">'+[s.yes,s.no].map((k,i)=>btn(k,'<b>'+T(i?'No':'Yes')+'</b><span>'+esc(ST(all[k],'title'))+'</span><strong>→ '+num(idx(all[k]))+'</strong>')).join('')+'</div>'
+ else if(s.jump)following='<div class="links">'+btn(s.jump,T('{0} → Step {1}',esc(ST(s,'caption')),num(idx(all[s.jump]))))+'</div>'
+ if(s.call)following+='<div class="links"><button class="call" onclick="visit()">'+icon('flow')+T('See {0} flowchart →',s.call)+'</button></div>'
  const excerpt=unlocked(s.f)?sources[files[s.f]].split(/\r?\n/).slice(s.a-1,s.b):[]
- let title=s.title
  const extra=(s.key=='scanStart'||s.key=='scan')?'<div class="links">'+btn('save','AddPATH() →')+btn('short','Cal_LSRB_ALGORITHM() →')+btn('runStart','runMazePATH() →')+'</div>':''
- $('lesson').innerHTML='<article><div class="crumb"><code>'+s.fn+'</code><button class="plain" onclick="focusSource()">'+lineRef(s)+'</button></div><h1>'+esc(title)+'</h1><p class="lead">'+esc(s.tip)+'</p>'+
+ $('lesson').innerHTML='<article><div class="crumb"><code>'+T(s.fn)+'</code><button class="plain" onclick="focusSource()">'+lineRef(s)+'</button></div><h1>'+esc(ST(s,'title'))+'</h1><p class="lead">'+esc(ST(s,'tip'))+'</p>'+
  '<div class="picture '+(s.fig=='rules'?'ruled':'')+'">'+figure(s)+'</div>'+
- '<h3>'+icon('code')+'What the code means</h3><p>'+esc(s.body)+'</p>'+following+extra+
+ '<h3>'+icon('code')+T('What the code means')+'</h3><p>'+esc(ST(s,'body'))+'</p>'+following+extra+
  (excerpt.length?'<pre class="snippet">'+excerpt.map((l,j)=>'<span>'+String(j+s.a).padStart(2,' ' )+'  '+highlight(l)+'</span>').join('\n')+'</pre>'+(note?'<p>'+esc(note)+'</p>':''):'')+
- (s.key=='start'?'<div class="links">'+btn('scanStart','Read scanMaze() →')+btn('short','See path reduction →')+'</div>':'')+
+ (s.key=='start'?'<div class="links">'+btn('scanStart',T('Read scanMaze() →'))+btn('short',T('See path reduction →'))+'</div>':'')+
  '</article>'
 }
 function visit(){stack.push(sel.key);choose(byName(sel.call).key)}
@@ -689,9 +938,26 @@ function focusSource(){$('follow').checked=true;toggleCode(true);source(sel.f,se
 function modal(title,html){$('readingTitle').textContent=title;$('readingBody').innerHTML=html
  if(!$('reading').open)$('reading').showModal();$('readingBody').scrollTop=0}
 $('reading').onclose=()=>{if(!$('reading').open){$('readingBody').replaceChildren();$('readingTitle').textContent=''}}
-function expand(){modal('Flowchart · '+sel.fn,draw(sel.fn))}
-function help(){modal('How to read the flowchart','<p>Start at the green shape. Read down the arrows. At a yellow diamond, choose Yes or No. The numbered links on the right take you to another step in the same function.</p><p>Select any shape to see its picture and explanation. Next block reads the blocks in order, including alternatives. It does not run the robot.</p><p>Use the function menu to switch functions in a chapter. For Maze.ino, begin in Scan maze. AddPATH() is in its menu. The shortcut and replay functions have their own chapters.</p><p>Choose a line reference to open the protected source viewer. Only an authorized teacher can unlock the original code.</p>')}
-function lookup(){modal('Path reduction rules',rules()+detour()+'<p>Start at the bottom. Turning left into a dead end, turning back and then turning left takes you straight through the junction. Replace LBL with S on paper or F in the robot’s list.</p>'+btn('rules','See the flowchart →','primary'))}
+function expand(){modal(T('Flowchart · {0}',T(sel.fn)),draw(sel.fn))}
+function help(){modal(T('How to read the flowchart'),lang=='th'?TH.help:'<p>Start at the green shape. Read down the arrows. At a yellow diamond, choose Yes or No. The numbered links on the right take you to another step in the same function.</p><p>Select any shape to see its picture and explanation. Next block reads the blocks in order, including alternatives. It does not run the robot.</p><p>Use the function menu to switch functions in a chapter. For Maze.ino, begin in Scan maze. AddPATH() is in its menu. The shortcut and replay functions have their own chapters.</p><p>Choose a line reference to open the protected source viewer. Only an authorized teacher can unlock the original code.</p>')}
+function lookup(){modal(T('Path reduction rules'),'<div class="picture ruled">'+rules()+detour()+'</div>'+(lang=='th'?TH.lookup:'<p>Start at the bottom. Turning left into a dead end, turning back and then turning left takes you straight through the junction. Replace LBL with S on paper or F in the robot’s list.</p>')+btn('rules',T('See the flowchart →'),'primary'))}
+// Static labels carry their English text as the key. The page title, toggles and every drawn view are refreshed on a language change.
+function applyStatic(){
+ document.querySelectorAll('[data-i18n]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=tr(e.dataset.i18n,e.dataset.en)})
+ document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.i18nAria,e.dataset.i18nAria)))
+ document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=tr(e.dataset.i18nTitle,e.dataset.i18nTitle))
+ document.title=T('MazeBot · Code Explorer')
+ const th=lang=='th',dark=document.documentElement.dataset.theme=='dark',lb=$('langBtn'),tb=$('themeBtn')
+ lb.innerHTML=icon('globe')+'<span lang="'+(th?'en':'th')+'">'+(th?'EN':'ไทย')+'</span>';lb.title=T(th?'Switch to English':'Switch to Thai');lb.setAttribute('aria-label',lb.title)
+ tb.innerHTML=icon(dark?'sun':'moon');tb.title=T(dark?'Switch to light theme':'Switch to dark theme');tb.setAttribute('aria-label',tb.title)
+}
+function setLang(l){
+ lang=l=='th'?'th':'en';document.documentElement.lang=lang;remember('lang',lang)
+ applyStatic();buildNav();openFn='';if(!unlocked(chosen))viewer=''
+ choose(sel.key,false)
+}
+function setTheme(t){document.documentElement.dataset.theme=t=='dark'?'dark':'light';remember('theme',t);applyStatic()}
 window.addEventListener('resize',center)
+applyStatic()
 choose('start')
 </script></html>
