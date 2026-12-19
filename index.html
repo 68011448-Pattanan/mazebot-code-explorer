@@ -53,6 +53,9 @@ dialog::backdrop{background:var(--backdrop);backdrop-filter:blur(4px)}
 .gate input{margin:18px 0 10px;background:var(--code-input);border:1px solid var(--code-ctl-line);border-radius:8px;padding:12px;color:#fff}
 #source .gate button{width:100%;background:var(--grad);color:#fff;padding:11px;border:0;box-shadow:0 3px 14px #c0559a55}
 .gate [role=alert]{color:#ffb8cf;min-height:25px}
+.bracket{font-weight:700;cursor:pointer;border-radius:3px}
+.depth0{color:#ffda70}.depth1{color:#74eaff}.depth2{color:#ff9bda}.depth3{color:#93f8af}.depth4{color:#c9b4ff}
+.bracket.matched{background:#fff2a6;color:#160d25;box-shadow:0 0 0 2px #fff2a6}
 #code .line{cursor:pointer;min-height:1.75em}#code .line:hover,#code .line:focus-visible,.line.picked{background:var(--code-hover);outline:none}
 #code .picked:before{color:#fff;font-weight:bold}
 #relock{margin-left:auto}#source h2{gap:6px}#focusLine:not(:first-child){margin-left:auto}
@@ -306,6 +309,7 @@ const unlocked=f=>Object.hasOwn(sources,files[f])
 let lockVersion=0,viewer='',chosen=0
 const originalNotes=Object.fromEntries(Object.entries(lessons).map(([k,a])=>[k,a[3]]))
 function lockAll(){
+ renderedCode.clear();pinnedPair=""
  secondKey=""
  lockVersion++;viewer='';$('reading').close();$('readingBody').replaceChildren();$('readingTitle').textContent=''
  for(let k in sources)delete sources[k]
@@ -316,9 +320,68 @@ function lockAll(){
  source(chosen)
 }
 window.addEventListener('pagehide',()=>{lockAll()})
-function highlight(s){
- return s.split(/(\/\/.*|'[^']*'|"[^"]*"|\b(?:void|int|float|long|short|unsigned|char|bool|if|else|while|for|return|break|true|false|define)\b|\b\w+(?=\()|\b\d+(?:\.\d+)?\b)/g).map((v,i)=>i%2?'<span class="'+(v.startsWith('//')?'comment':/['"]/.test(v)?'str':/^\d/.test(v)?'num':s.includes(v+'(')?'fn':'kw')+'">'+esc(v)+'</span>':esc(v)).join('')
+// Parse the entire file so excerpts inherit nesting and multiline comment state.
+const renderedCode = new Map()
+function codeLines(f){
+ if(renderedCode.has(f))return renderedCode.get(f)
+ const raw=sources[files[f]].replace(/\r\n/g,'\n')
+ const tokens=/\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[()[\]{}]|\b(?:void|int|float|long|short|unsigned|char|bool|if|else|while|for|return|break|true|false|define)\b|\b\w+(?=\()|\b\d+(?:\.\d+)?\b|\n/g
+ const closing={'(':')','[':']','{':'}'}
+ const parts=[],pending=[]
+ let pos=0,line=1
+ function mark(item,other){
+  return '<span class="bracket depth'+(item.depth%5)+'" data-pair="'+f+'-'+item.id+'" title="'+esc(T('Line {0}',other))+'">'+item.char+'</span>'
+ }
+ for(const m of raw.matchAll(tokens)){
+  const v=m[0]
+  parts.push(esc(raw.slice(pos,m.index)))
+  pos=m.index+v.length
+  if(v==='\n')parts.push(v)
+  else if(Object.hasOwn(closing,v)){
+   pending.push({char:v,id:m.index,line,depth:pending.length,index:parts.length})
+   parts.push(v)
+  }else if(')]}'.includes(v)){
+   const open=pending.at(-1)
+   if(open&&closing[open.char]===v){
+    pending.pop()
+    parts[open.index]=mark(open,line)
+    parts.push(mark({...open,char:v},open.line))
+   }else parts.push(v)
+  }else{
+   const cls=v.startsWith('/')?'comment':/^['"]/.test(v)?'str':/^\d/.test(v)?'num':raw[pos]==='('?'fn':'kw'
+   parts.push(...v.split('\n').map((s,i)=>(i?'\n':'')+'<span class="'+cls+'">'+esc(s)+'</span>'))
+  }
+  line+=v.split('\n').length-1
+ }
+ parts.push(esc(raw.slice(pos)))
+ const lines=parts.join('').split('\n')
+ renderedCode.set(f,lines)
+ return lines
 }
+
+let pinnedPair=''
+function showPair(id){
+ document.querySelectorAll('.bracket.matched').forEach(el=>el.classList.remove('matched'))
+ if(id)document.querySelectorAll('[data-pair="'+id+'"]').forEach(el=>el.classList.add('matched'))
+}
+document.addEventListener('pointerover',e=>{
+ if(e.pointerType==='mouse'&&e.target.dataset.pair)showPair(e.target.dataset.pair)
+})
+document.addEventListener('pointerout',e=>{
+ if(e.pointerType==='mouse'&&e.target.dataset.pair)showPair(pinnedPair)
+})
+// Capture bracket taps before the line's lesson handler.
+document.addEventListener('click',e=>{
+ const id=e.target.dataset.pair
+ if(id)e.stopPropagation()
+ if(id||pinnedPair){
+  pinnedPair=id&&id!==pinnedPair?id:''
+  showPair(pinnedPair)
+ }
+},true)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){pinnedPair='';showPair('')}
+})
 function source(f=$('follow').checked?sel.f:chosen,pick=0){
  const c=$('code'),typing=c.querySelector('input')
  if(typing?.value&&f!==chosen&&$('follow').checked){$('follow').checked=false;f=chosen}
@@ -333,8 +396,9 @@ function source(f=$('follow').checked?sel.f:chosen,pick=0){
  }
  const active=sel.f===f
  if(changed){
-  const lines=sources[files[f]].split(/\r?\n/);if(lines.at(-1)==='')lines.pop()
-  c.innerHTML=lines.map((s,i)=>'<div tabindex="0" role="button" data-n="'+(i+1)+'" class="line"><span>'+highlight(s)+'</span></div>').join('')
+  pinnedPair='';showPair('')
+  const lines=codeLines(f).slice();if(lines.at(-1)==='')lines.pop()
+  c.innerHTML=lines.map((s,i)=>'<div tabindex="0" role="button" data-n="'+(i+1)+'" class="line"><span>'+s+'</span></div>').join('')
   for(const r of c.children){r.onclick=()=>fromLine(f,+r.dataset.n);r.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();r.click()}}}
  }
  const target=pick||(active?sel.a:0)
@@ -752,12 +816,12 @@ function renderLesson(){
  if(s.yes)following='<div class="branches">'+[s.yes,s.no].map((k,i)=>btn(k,'<b>'+T(i?'No':'Yes')+'</b><span>'+esc(ST(all[k],'title'))+'</span><strong>→ '+num(idx(all[k]))+'</strong>')).join('')+'</div>'
  else if(s.jump)following='<div class="links">'+btn(s.jump,T('{0} → Step {1}',esc(ST(s,'caption')),num(idx(all[s.jump]))))+'</div>'
  if(s.call)following+='<div class="links"><button class="call" onclick="visit()">'+icon('flow')+T('See {0} flowchart →',s.call)+'</button></div>'
- const excerpt=unlocked(s.f)?sources[files[s.f]].split(/\r?\n/).slice(s.a-1,s.b):[]
+ const excerpt=unlocked(s.f)?codeLines(s.f).slice(s.a-1,s.b):[]
  const extra=(s.key=='scanStart'||s.key=='scan')?'<div class="links">'+btn('save','AddPATH() →')+btn('short','Cal_LSRB_ALGORITHM() →')+btn('runStart','runMazePATH() →')+'</div>':''
  $('lesson').innerHTML='<article><div class="crumb"><code>'+T(s.fn)+'</code><button class="plain" onclick="focusSource()">'+lineRef(s)+'</button></div><h1>'+esc(ST(s,'title'))+'</h1><p class="lead">'+esc(ST(s,'tip'))+'</p>'+
  '<div class="picture '+(s.fig=='rules'?'ruled':'')+'">'+figure(s)+'</div>'+
  '<h3>'+icon('code')+T('What the code means')+'</h3><p>'+esc(ST(s,'body'))+'</p>'+following+extra+
- (excerpt.length?'<pre class="snippet">'+excerpt.map((l,j)=>'<span>'+String(j+s.a).padStart(2,' ' )+'  '+highlight(l)+'</span>').join('\n')+'</pre>'+(note?'<p>'+esc(note)+'</p>':locale()&&old?.[3]?'<details class="original"><summary>'+T('originalNote')+'</summary><p lang="en">'+esc(old[3])+'</p></details>':''):'')+
+ (excerpt.length?'<pre class="snippet">'+excerpt.map((l,j)=>'<span>'+String(j+s.a).padStart(2,' ' )+'  '+l+'</span>').join('\n')+'</pre>'+(note?'<p>'+esc(note)+'</p>':locale()&&old?.[3]?'<details class="original"><summary>'+T('originalNote')+'</summary><p lang="en">'+esc(old[3])+'</p></details>':''):'')+
  (s.key=='start'?'<div class="links">'+btn('scanStart',T('Read scanMaze() →'))+btn('short',T('See path reduction →'))+'</div>':'')+
  '</article>'
 }
@@ -798,7 +862,7 @@ $('langBtn').onchange=e=>setLang(e.target.value)
 function setLang(l){
  lang=Object.hasOwn(languages,l)?l:'en';document.documentElement.lang=lang;remember('lang',lang)
  try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',lang);history.replaceState(null,'',u)}}catch{}
- applyStatic();buildNav();openFn='';if(!unlocked(chosen))viewer=''
+ applyStatic();buildNav();openFn='';renderedCode.clear();viewer=''
  choose(sel.key,false)
 }
 function setTheme(t){document.documentElement.dataset.theme=t=='dark'?'dark':'light';remember('theme',t);applyStatic()}
