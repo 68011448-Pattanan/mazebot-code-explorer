@@ -184,7 +184,7 @@ function measure(t,sz){
 }
 const vlen=v=>measure(v,16)/8
 const remember=(k,v)=>{try{localStorage.setItem('mazebot-'+k,v)}catch{}}
-const files=['Real_Arduino_Code.ino','Maze.ino','Sensors.ino','Motor_PID.ino']
+const files=['RAICAMP27_MSWs.ino','Maze.ino','Sensors.ino','Motor_PID.ino']
 $('file').innerHTML=files.map(x=>'<option>'+x+'</option>').join('')
 const defs=`<defs>
 <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#d7dfec"/></pattern>
@@ -298,6 +298,11 @@ function gate(c,f,maze){
  if(version!==lockVersion||!form.isConnected)return
  const [texts,notes,nextKey]=JSON.parse(new TextDecoder().decode(clear))
  if(!maze)secondKey=nextKey
+ // The existing encrypted bundle uses the original sketch name.
+ if(Object.hasOwn(texts,'Real_Arduino_Code.ino')){
+  texts[files[0]]=texts['Real_Arduino_Code.ino']
+  delete texts['Real_Arduino_Code.ino']
+ }
  Object.assign(sources,texts)
  for(const [k,note] of Object.entries(notes))lessons[k][3]=note
  viewer='';source(f);renderLesson()
